@@ -1,11 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
-import { PeliculaService } from '../../core/services/pelicula.service';
-import { FuncionesService } from '../../core/services/funciones.service';
-import { ButacasService } from '../../core/services/butacas.service';
-import { CandyBarService } from '../../core/services/candyBar-service';
-import { ResumenCompra } from '../resumen-compra/resumen-compra';
+import { PeliculaService } from '../../core/services/pelicula.service.js';
+import { FuncionesService } from '../../core/services/funciones.service.js';
+import { ButacasService } from '../../core/services/butacas.service.js';
+import { CandyBarService } from '../../core/services/candyBar-service.js';
+import { ResumenCompra } from '../resumen-compra/resumen-compra.js';
 
 @Component({
   imports: [ReactiveFormsModule, ResumenCompra],

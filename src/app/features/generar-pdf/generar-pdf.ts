@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
-import { CompraService } from '../../core/services/compra.service';
+import { CompraService } from '../../core/services/compra.service.js';
 
 @Component({
   imports: [],

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { UsuarioService } from '../../core/services/usuario.service';
+import { UsuarioService } from '../../core/services/usuario.service.js';
 
 @Component({
   imports: [],

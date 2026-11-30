@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { EmpleadoService } from '../../../core/services/empleado.service';
+import { EmpleadoService } from '../../../core/services/empleado.service.js';
 import { DatePipe } from '@angular/common';
 
 @Component({

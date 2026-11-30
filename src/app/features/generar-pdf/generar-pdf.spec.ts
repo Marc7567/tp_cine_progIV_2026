@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { GenerarPdf } from './generar-pdf';
+import { GenerarPdf } from './generar-pdf.js';
 
 describe('GenerarPdf', () => {
   let component: GenerarPdf;

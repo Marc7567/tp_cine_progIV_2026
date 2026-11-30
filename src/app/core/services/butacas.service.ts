@@ -1,7 +1,7 @@
 import { Injectable, signal, inject } from '@angular/core';
-import { SupabaseService } from './supabase.service';
+import { SupabaseService } from './supabase.service.js';
 import { RealtimeChannel } from '@supabase/supabase-js';
-import { ButacaDisponibilidad } from '../models/butaca.interface';
+import { ButacaDisponibilidad } from '../models/butaca.interface.js';
 
 @Injectable({
   providedIn: 'root',

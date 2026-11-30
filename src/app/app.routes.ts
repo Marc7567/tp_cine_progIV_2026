@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
-import { authEmpleadoGuard } from './core/guards/auth-empleado.guard';
+import { authGuard } from './core/guards/auth.guard.js';
+import { authEmpleadoGuard } from './core/guards/auth-empleado.guard.js';
 
 export const routes: Routes = [
   {

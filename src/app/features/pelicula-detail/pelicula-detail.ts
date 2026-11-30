@@ -1,17 +1,17 @@
 import { Component, input, inject, computed, effect, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { PeliculaService } from '../../core/services/pelicula.service';
-import { FuncionesService } from '../../core/services/funciones.service';
-import { ResenaService } from '../../core/services/resena.service';
-import { PreventaService } from '../../core/services/preventa.service';
-import { AlertaVentaService } from '../../core/services/alerta-venta.service';
-import { SupabaseService } from '../../core/services/supabase.service';
-import { Resena } from '../../core/models/resenas.interface';
+import { PeliculaService } from '../../core/services/pelicula.service.js';
+import { FuncionesService } from '../../core/services/funciones.service.js';
+import { ResenaService } from '../../core/services/resena.service.js';
+import { PreventaService } from '../../core/services/preventa.service.js';
+import { AlertaVentaService } from '../../core/services/alerta-venta.service.js';
+import { SupabaseService } from '../../core/services/supabase.service.js';
+import { Resena } from '../../core/models/resenas.interface.js';
 
-import { EdadMinimaPipe } from '../../shared/pipes/edad-minima.pipe';
-import { DuracionPipe } from '../../shared/pipes/duracion.pipe';
-import { FechaEstrenoPipe } from '../../shared/pipes/fecha-estreno.pipe';
-import { HoraPipe } from '../../shared/pipes/hora.pipe';
+import { EdadMinimaPipe } from '../../shared/pipes/edad-minima.pipe.js';
+import { DuracionPipe } from '../../shared/pipes/duracion.pipe.js';
+import { FechaEstrenoPipe } from '../../shared/pipes/fecha-estreno.pipe.js';
+import { HoraPipe } from '../../shared/pipes/hora.pipe.js';
 
 @Component({
   imports: [EdadMinimaPipe, DuracionPipe, FechaEstrenoPipe, HoraPipe],

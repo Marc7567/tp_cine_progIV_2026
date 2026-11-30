@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SearchBar } from './search-bar';
+import { SearchBar } from './search-bar.js';
 
 describe('SearchBar', () => {
   let component: SearchBar;

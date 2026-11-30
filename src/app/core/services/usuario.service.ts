@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { SupabaseService } from './supabase.service';
-import { CanjePerfil, PeliculaVista } from '../models/perfil.interface';
-import { Usuario } from '../models/usuario.interface';
+import { SupabaseService } from './supabase.service.js';
+import { CanjePerfil, PeliculaVista } from '../models/perfil.interface.js';
+import { Usuario } from '../models/usuario.interface.js';
 
 @Injectable({
     providedIn: 'root',

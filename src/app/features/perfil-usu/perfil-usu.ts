@@ -2,9 +2,9 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import {FormBuilder, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DatePipe } from '@angular/common';
-import { CanjePerfil, PeliculaVista } from '../../core/models/perfil.interface';
-import { Usuario } from '../../core/models/usuario.interface'
-import { UsuarioService } from '../../core/services/usuario.service';
+import { CanjePerfil, PeliculaVista } from '../../core/models/perfil.interface.js';
+import { Usuario } from '../../core/models/usuario.interface.js'
+import { UsuarioService } from '../../core/services/usuario.service.js';
 
 @Component({
   imports: [ReactiveFormsModule, DatePipe],

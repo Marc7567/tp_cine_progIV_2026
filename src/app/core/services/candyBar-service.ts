@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { SupabaseService } from './supabase.service';
-import { Producto } from '../models/producto.interface';
-import { Combo, ComboProducto } from '../models/combos.interface';
+import { SupabaseService } from './supabase.service.js';
+import { Producto } from '../models/producto.interface.js';
+import { Combo, ComboProducto } from '../models/combos.interface.js';
 
 @Injectable({
     providedIn: 'root',

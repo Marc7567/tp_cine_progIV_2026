@@ -1,12 +1,12 @@
 import { Component, effect, input, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { PeliculaService } from '../../core/services/pelicula.service';
-import { ResenaService } from '../../core/services/resena.service';
-import { SupabaseService } from '../../core/services/supabase.service';
-import { Resena } from '../../core/models/resenas.interface';
+import { PeliculaService } from '../../core/services/pelicula.service.js';
+import { ResenaService } from '../../core/services/resena.service.js';
+import { SupabaseService } from '../../core/services/supabase.service.js';
+import { Resena } from '../../core/models/resenas.interface.js';
 
-import { FechaResenaPipe } from '../../shared/pipes/resena.pipe'
+import { FechaResenaPipe } from '../../shared/pipes/resena.pipe.js'
 
 @Component({
   imports: [FechaResenaPipe],

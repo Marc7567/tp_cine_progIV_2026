@@ -1,14 +1,14 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Funcion } from '../../core/models/funcion.interface';
+import { Funcion } from '../../core/models/funcion.interface.js';
 
-import { PeliculaService } from '../../core/services/pelicula.service';
-import { FuncionesService } from '../../core/services/funciones.service';
-import { ButacasService } from '../../core/services/butacas.service';
-import { AuthService } from '../../core/services/auth.service';
+import { PeliculaService } from '../../core/services/pelicula.service.js';
+import { FuncionesService } from '../../core/services/funciones.service.js';
+import { ButacasService } from '../../core/services/butacas.service.js';
+import { AuthService } from '../../core/services/auth.service.js';
 
-import { FechaEstrenoPipe } from '../../shared/pipes/fecha-estreno.pipe';
-import { HoraPipe } from '../../shared/pipes/hora.pipe';
+import { FechaEstrenoPipe } from '../../shared/pipes/fecha-estreno.pipe.js';
+import { HoraPipe } from '../../shared/pipes/hora.pipe.js';
 
 @Component({
   selector: 'app-compra-entrada',

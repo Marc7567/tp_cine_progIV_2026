@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MetodoPago } from './metodo-pago';
+import { MetodoPago } from './metodo-pago.js';
 
 describe('MetodoPago', () => {
   let component: MetodoPago;

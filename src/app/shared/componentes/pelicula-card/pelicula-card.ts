@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
-import { pelicula } from '../../../core/models/pelicula.interface';
-import { EdadMinimaPipe } from '../../pipes/edad-minima.pipe';
-import { DuracionPipe } from '../../pipes/duracion.pipe';
+import { pelicula } from '../../../core/models/pelicula.interface.js';
+import { EdadMinimaPipe } from '../../pipes/edad-minima.pipe.js';
+import { DuracionPipe } from '../../pipes/duracion.pipe.js';
 
 @Component({
   selector: 'app-pelicula-card',

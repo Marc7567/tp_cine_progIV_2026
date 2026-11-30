@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CandyBar } from './candy-bar';
+import { CandyBar } from './candy-bar.js';
 
 describe('CandyBar', () => {
   let component: CandyBar;

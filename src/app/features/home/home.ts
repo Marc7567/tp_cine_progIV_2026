@@ -1,9 +1,9 @@
 import { Component, signal, computed, effect, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
-import { PeliculaService } from '../../core/services/pelicula.service';
-import { PeliculaCard } from '../../shared/componentes/pelicula-card/pelicula-card';
-import { SearchBar } from '../../shared/componentes/search-bar/search-bar';
-import { pelicula, PeliculaMasVendida } from '../../core/models/pelicula.interface';
+import { PeliculaService } from '../../core/services/pelicula.service.js';
+import { PeliculaCard } from '../../shared/componentes/pelicula-card/pelicula-card.js';
+import { SearchBar } from '../../shared/componentes/search-bar/search-bar.js';
+import { pelicula, PeliculaMasVendida } from '../../core/models/pelicula.interface.js';
 
 interface PeliculaTop extends pelicula {
   cantidad_vendida: number;

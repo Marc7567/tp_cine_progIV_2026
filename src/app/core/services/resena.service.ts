@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { SupabaseService } from './supabase.service';
-import { Resena } from '../models/resenas.interface';
+import { SupabaseService } from './supabase.service.js';
+import { Resena } from '../models/resenas.interface.js';
 
 @Injectable({
     providedIn: 'root',

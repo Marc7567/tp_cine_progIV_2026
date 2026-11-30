@@ -1,6 +1,6 @@
 import { Component, input, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { CompraService } from '../../core/services/compra.service';
+import { CompraService } from '../../core/services/compra.service.js';
 
 @Component({
   imports: [],

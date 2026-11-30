@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PerfilUsu } from './perfil-usu';
+import { PerfilUsu } from './perfil-usu.js';
 
 describe('PerfilUsu', () => {
   let component: PerfilUsu;

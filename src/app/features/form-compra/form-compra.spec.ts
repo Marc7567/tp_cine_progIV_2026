@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormCompra } from './form-compra';
+import { FormCompra } from './form-compra.js';
 
 describe('FormCompra', () => {
   let component: FormCompra;

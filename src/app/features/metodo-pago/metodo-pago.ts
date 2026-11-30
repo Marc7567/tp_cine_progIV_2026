@@ -1,8 +1,8 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '../../core/services/auth.service';
-import { CompraService } from '../../core/services/compra.service';
+import { AuthService } from '../../core/services/auth.service.js';
+import { CompraService } from '../../core/services/compra.service.js';
 
 @Component({
   imports: [ReactiveFormsModule],

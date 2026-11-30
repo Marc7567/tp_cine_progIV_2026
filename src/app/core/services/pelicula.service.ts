@@ -1,6 +1,6 @@
 import { Injectable, signal, computed, inject, DestroyRef } from '@angular/core';
-import { SupabaseService } from './supabase.service';
-import { pelicula ,PeliculaMasVendida } from '../models/pelicula.interface';
+import { SupabaseService } from './supabase.service.js';
+import { pelicula ,PeliculaMasVendida } from '../models/pelicula.interface.js';
 import { RealtimeChannel } from '@supabase/supabase-js';
 
 @Injectable({ 

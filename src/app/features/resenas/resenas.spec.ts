@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Resenas } from './resenas';
+import { Resenas } from './resenas.js';
 
 describe('Resenas', () => {
   let component: Resenas;

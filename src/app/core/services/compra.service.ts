@@ -1,7 +1,7 @@
 import { Injectable, signal, inject } from '@angular/core';
-import { CompraActual, ProductoComprado, ComboComprado } from '../models/compras.interface';
-import { SupabaseService } from './supabase.service';
-import { AuthService } from './auth.service';
+import { CompraActual, ProductoComprado, ComboComprado } from '../models/compras.interface.js';
+import { SupabaseService } from './supabase.service.js';
+import { AuthService } from './auth.service.js';
 
 @Injectable({
     providedIn: 'root'
@@ -12,7 +12,8 @@ export class CompraService {
     private authService = inject(AuthService);
     private compraSignal = signal<CompraActual | null>(null);
     private creditoUtilizadoSignal = signal(0);
-
+    
+    // ponemos a los signals solo de lectura (para que no se pueda modificar)
     compra = this.compraSignal.asReadonly();
     creditoUtilizado = this.creditoUtilizadoSignal.asReadonly();
 
@@ -50,11 +51,14 @@ export class CompraService {
             codigoCompra: codigoCompra,
             pagoRealizado: false
         });
-
+        
+        // reiniciamos el credito utilizado para la siguiente compra
         this.creditoUtilizadoSignal.set(0);
     }
     
+    // funcion que muestra el credito del usuario (registrado)
     async obtenerCreditoDisponible(): Promise<number> {
+        // verificamos si el usuario esta logueado
         const { data: { user }, error: authError } = await this.supabase.auth.getUser();
 
         if (authError || !user) {

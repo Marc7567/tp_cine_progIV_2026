@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ValidarEntrada } from './validar-entrada';
+import { ValidarEntrada } from './validar-entrada.js';
 
 describe('ValidarEntrada', () => {
   let component: ValidarEntrada;

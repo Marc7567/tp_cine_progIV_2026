@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PeliculaDetail } from './pelicula-detail';
+import { PeliculaDetail } from './pelicula-detail.js';
 
 describe('PeliculaDetail', () => {
   let component: PeliculaDetail;

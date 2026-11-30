@@ -1,8 +1,8 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { PeliculaService } from '../../core/services/pelicula.service';
-import { AlertaVentaService } from '../../core/services/alerta-venta.service';
-import { PeliculaCard } from '../../shared/componentes/pelicula-card/pelicula-card';
+import { PeliculaService } from '../../core/services/pelicula.service.js';
+import { AlertaVentaService } from '../../core/services/alerta-venta.service.js';
+import { PeliculaCard } from '../../shared/componentes/pelicula-card/pelicula-card.js';
 
 @Component({
   imports: [PeliculaCard],

@@ -1,8 +1,8 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { CandyBarService } from '../../core/services/candyBar-service';
-import { Producto } from '../../core/models/producto.interface';
-import { Combo, ComboProducto } from '../../core/models/combos.interface';
+import { CandyBarService } from '../../core/services/candyBar-service.js';
+import { Producto } from '../../core/models/producto.interface.js';
+import { Combo, ComboProducto } from '../../core/models/combos.interface.js';
 
 interface ProductoSeleccionado {
   producto: Producto;

@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { SupabaseService } from './supabase.service';
-import { EstadoVenta } from '../models/funcion.interface';
-import { pelicula } from '../models/pelicula.interface';
-import { Funcion } from '../models/funcion.interface';
+import { SupabaseService } from './supabase.service.js';
+import { EstadoVenta } from '../models/funcion.interface.js';
+import { pelicula } from '../models/pelicula.interface.js';
+import { Funcion } from '../models/funcion.interface.js';
 
 @Injectable({
     providedIn: 'root',

@@ -1,8 +1,8 @@
 import { Injectable, signal, inject } from '@angular/core';
-import { SupabaseService } from './supabase.service';
-import { Funcion } from '../models/funcion.interface';
-import { PreventaService } from './preventa.service';
-import { PeliculaService } from './pelicula.service';
+import { SupabaseService } from './supabase.service.js';
+import { Funcion } from '../models/funcion.interface.js';
+import { PreventaService } from './preventa.service.js';
+import { PeliculaService } from './pelicula.service.js';
 
 @Injectable({
     providedIn: 'root',

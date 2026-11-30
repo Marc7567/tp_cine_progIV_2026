@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { PeliculaService } from './pelicula.service';
-import { PreventaService } from './preventa.service';
-import { pelicula } from '../models/pelicula.interface';
+import { PeliculaService } from './pelicula.service.js';
+import { PreventaService } from './preventa.service.js';
+import { pelicula } from '../models/pelicula.interface.js';
 
 interface AlertaVenta {
   id_pelicula: number;
