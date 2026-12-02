@@ -1,0 +1,334 @@
+<main class="candy-admin">
+    <header class="page-header">
+        <div>
+            <h1>Administracion de Candy Bar</h1>
+            <p>Gestiona productos, stock, precios y combos.</p>
+        </div>
+
+        <button type="button" class="secondary-button" (click)="cargarTodo()">
+            Actualizar
+        </button>
+    </header>
+
+    @if (error) {
+    <div class="message error-message" role="alert">{{ error }}</div>
+    }
+
+    @if (mensaje) {
+    <div class="message success-message" role="status">{{ mensaje }}</div>
+    }
+
+    <nav class="section-tabs" aria-label="Secciones de Candy Bar">
+        <button type="button" [class.tab-active]="seccion === 'productos'" (click)="cambiarSeccion('productos')">
+            Productos ({{ productos.length }})
+        </button>
+
+        <button type="button" [class.tab-active]="seccion === 'combos'" (click)="cambiarSeccion('combos')">
+            Combos ({{ combos.length }})
+        </button>
+    </nav>
+
+    @if (seccion === 'productos') {
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <h2>Productos</h2>
+                <p>Administra los productos disponibles para la venta.</p>
+            </div>
+
+            <button type="button" class="primary-button" (click)="nuevoProducto()">
+                Nuevo producto
+            </button>
+        </div>
+
+        @if (mostrarFormularioProducto) {
+        <form class="edit-form" (ngSubmit)="guardarProducto()">
+            <h3>{{ idProductoEditando ? 'Editar producto' : 'Crear producto' }}</h3>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nombreProducto">Nombre</label>
+                    <input id="nombreProducto" name="nombreProducto" type="text" [(ngModel)]="producto.nombre"
+                        maxlength="100" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="categoriaProducto">Categoria</label>
+                    <input id="categoriaProducto" name="categoriaProducto" type="text" [(ngModel)]="producto.categoria"
+                        maxlength="60" placeholder="Ej.: Bebidas, Golosinas, Snacks" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="precioProducto">Precio</label>
+                    <input id="precioProducto" name="precioProducto" type="number" min="0" step="0.01"
+                        [(ngModel)]="producto.precio" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="stockProducto">Stock</label>
+                    <input id="stockProducto" name="stockProducto" type="number" min="0" step="1"
+                        [(ngModel)]="producto.stock" required />
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="descripcionProducto">Descripcion</label>
+                    <textarea id="descripcionProducto" name="descripcionProducto" rows="3"
+                        [(ngModel)]="producto.descripcion"></textarea>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="imagenProducto">URL de imagen (opcional)</label>
+                    <input id="imagenProducto" name="imagenProducto" type="url" [(ngModel)]="producto.imagen"
+                        placeholder="https://..." />
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <label for="activoProducto">
+                        <input id="activoProducto" name="activoProducto" type="checkbox"
+                            [(ngModel)]="producto.activo" />
+                        Producto activo
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="primary-button" [disabled]="guardando">
+                    {{ guardando ? 'Guardando...' : 'Guardar producto' }}
+                </button>
+                <button type="button" class="secondary-button" (click)="cancelarFormularios()">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+        }
+
+        @if (cargando) {
+        <p class="empty-message">Cargando productos...</p>
+        } @else if (productos.length === 0) {
+        <p class="empty-message">Todavia no hay productos registrados.</p>
+        } @else {
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Categoria</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (item of productos; track item.id_producto) {
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                @if (item.imagen) {
+                                <img [src]="item.imagen" [alt]="item.nombre" />
+                                }
+                                <div>
+                                    <strong>{{ item.nombre }}</strong>
+                                    @if (item.descripcion) {
+                                    <small>{{ item.descripcion }}</small>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ item.categoria }}</td>
+                        <td>{{ item.precio | currency:'ARS':'symbol':'1.2-2' }}</td>
+                        <td>
+                            <span [class.low-stock]="item.stock <= 5">
+                                {{ item.stock }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status" [class.status-active]="item.activo"
+                                [class.status-inactive]="!item.activo">
+                                {{ item.activo ? 'Activo' : 'Inactivo' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <button type="button" class="edit-button" (click)="editarProducto(item)">
+                                    Editar
+                                </button>
+                                <button type="button" [class.deactivate-button]="item.activo"
+                                    [class.activate-button]="!item.activo" (click)="cambiarEstadoProducto(item)">
+                                    {{ item.activo ? 'Desactivar' : 'Activar' }}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+    }
+
+    @if (seccion === 'combos') {
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <h2>Combos</h2>
+                <p>Combina productos y entradas en una oferta.</p>
+            </div>
+
+            <button type="button" class="primary-button" (click)="nuevoCombo()">
+                Nuevo combo
+            </button>
+        </div>
+
+        @if (mostrarFormularioCombo) {
+        <form class="edit-form" (ngSubmit)="guardarCombo()">
+            <h3>{{ idComboEditando ? 'Editar combo' : 'Crear combo' }}</h3>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nombreCombo">Nombre</label>
+                    <input id="nombreCombo" name="nombreCombo" type="text" [(ngModel)]="combo.nombre" maxlength="100"
+                        required />
+                </div>
+
+                <div class="form-group">
+                    <label for="precioCombo">Precio del combo</label>
+                    <input id="precioCombo" name="precioCombo" type="number" min="0" step="0.01"
+                        [(ngModel)]="combo.precio" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="entradasCombo">Cantidad de entradas incluidas</label>
+                    <input id="entradasCombo" name="entradasCombo" type="number" min="0" step="1"
+                        [(ngModel)]="combo.cantidad_entradas" required />
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="descripcionCombo">Descripcion</label>
+                    <textarea id="descripcionCombo" name="descripcionCombo" rows="3"
+                        [(ngModel)]="combo.descripcion"></textarea>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="imagenCombo">URL de imagen (opcional)</label>
+                    <input id="imagenCombo" name="imagenCombo" type="url" [(ngModel)]="combo.imagen"
+                        placeholder="https://..." />
+                </div>
+            </div>
+
+            <h3>Productos incluidos</h3>
+            <p class="help-text">
+                Selecciona los productos y la cantidad de cada uno. Puedes crear
+                un combo solo de entradas si no seleccionas productos.
+            </p>
+
+            @if (productos.length === 0) {
+            <p class="empty-message">No hay productos registrados todavia.</p>
+            } @else {
+            <div class="combo-products">
+                @for (item of productos; track item.id_producto) {
+                <div class="combo-product-row">
+                    <label>
+                        <input type="checkbox" [checked]="tieneProductoEnCombo(item.id_producto)"
+                            [disabled]="!item.activo && !tieneProductoEnCombo(item.id_producto)"
+                            (change)="cambiarProductoCombo(item.id_producto, $any($event.target).checked)" />
+                        <span>{{ item.nombre }}</span>
+                        <small>{{ item.precio | currency:'ARS':'symbol':'1.2-2' }}</small>
+                    </label>
+
+                    @if (tieneProductoEnCombo(item.id_producto)) {
+                    <div class="quantity-control">
+                        <label [for]="'cantidad-' + item.id_producto">Cantidad</label>
+                        <input [id]="'cantidad-' + item.id_producto" type="number" min="1" step="1"
+                            [ngModel]="cantidadProductoEnCombo(item.id_producto)" [ngModelOptions]="{standalone: true}"
+                            (ngModelChange)="cambiarCantidadCombo(item.id_producto, $event)" />
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+            }
+
+            <div class="form-group checkbox-group">
+                <label for="activoCombo">
+                    <input id="activoCombo" name="activoCombo" type="checkbox" [(ngModel)]="combo.activo" />
+                    Combo activo
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="primary-button" [disabled]="guardando">
+                    {{ guardando ? 'Guardando...' : 'Guardar combo' }}
+                </button>
+                <button type="button" class="secondary-button" (click)="cancelarFormularios()">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+        }
+
+        @if (cargando) {
+        <p class="empty-message">Cargando combos...</p>
+        } @else if (combos.length === 0) {
+        <p class="empty-message">Todavia no hay combos registrados.</p>
+        } @else {
+        <div class="combo-grid">
+            @for (item of combos; track item.id_combo) {
+            <article class="combo-card">
+                @if (item.imagen) {
+                <img class="combo-image" [src]="item.imagen" [alt]="item.nombre" />
+                }
+
+                <div class="combo-content">
+                    <div class="combo-title-row">
+                        <h3>{{ item.nombre }}</h3>
+                        <span class="status" [class.status-active]="item.activo" [class.status-inactive]="!item.activo">
+                            {{ item.activo ? 'Activo' : 'Inactivo' }}
+                        </span>
+                    </div>
+
+                    @if (item.descripcion) {
+                    <p>{{ item.descripcion }}</p>
+                    }
+
+                    <strong class="combo-price">
+                        {{ item.precio | currency:'ARS':'symbol':'1.2-2' }}
+                    </strong>
+
+                    <p>
+                        Entradas incluidas: {{ item.cantidad_entradas }}
+                    </p>
+
+                    <p class="included-title">Productos:</p>
+                    @if (item.productos.length === 0) {
+                    <p>Sin productos adicionales.</p>
+                    } @else {
+                    <ul>
+                        @for (productoCombo of item.productos; track productoCombo.id_producto) {
+                        <li>
+                            {{ nombreProducto(productoCombo.id_producto) }}
+                            x {{ productoCombo.cantidad }}
+                        </li>
+                        }
+                    </ul>
+                    }
+
+                    <div class="row-actions">
+                        <button type="button" class="edit-button" (click)="editarCombo(item)">
+                            Editar
+                        </button>
+                        <button type="button" [class.deactivate-button]="item.activo"
+                            [class.activate-button]="!item.activo" (click)="cambiarEstadoCombo(item)">
+                            {{ item.activo ? 'Desactivar' : 'Activar' }}
+                        </button>
+                    </div>
+                </div>
+            </article>
+            }
+        </div>
+        }
+    </section>
+    }
+</main>

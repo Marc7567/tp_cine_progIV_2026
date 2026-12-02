@@ -1,0 +1,97 @@
+<section class="admin-page">
+  <header class="admin-header">
+    <div>
+      <h1>Panel de administrador</h1>
+      <p class="subtitle">
+        Gestiona las funciones administrativas del cine desde un solo lugar.
+      </p>
+    </div>
+
+    <button
+      class="logout-button"
+      type="button"
+      (click)="cerrarSesion()"
+    >
+      Cerrar sesion
+    </button>
+  </header>
+
+  <section class="welcome-card">
+    <div class="welcome-icon">👋</div>
+
+    <div>
+      <h2>
+        Bienvenido {{ usuario()?.nombre || 'administrador' }}
+      </h2>
+
+      <p>
+        Selecciona una opcion para administrar las peliculas, funciones,
+        salas, Candy Bar, descuentos y estadisticas del cine.
+      </p>
+    </div>
+  </section>
+
+  <div class="section-heading">
+    <h2>Modulos administrativos</h2>
+  </div>
+
+  <section class="module-grid" aria-label="Modulos administrativos">
+
+    <!-- Peliculas y cartelera -->
+    <article class="module-card">
+      <h3>Peliculas y cartelera</h3>
+
+      <p>
+        Crear y modificar peliculas, administrar generos y elegir
+        que peliculas aparecen en la pagina principal.
+      </p>
+
+      <footer>
+        <a routerLink="/admin/peliculas">Administrar peliculas</a>
+      </footer>
+    </article>
+
+    <!-- Funciones y salas -->
+    <article class="module-card">
+      <h3>Funciones y salas</h3>
+
+      <p>
+        Gestionar horarios, modalidades, idiomas, salas y distribucion
+        de butacas normales, accesibles y VIP.
+      </p>
+
+        <footer>
+        <a routerLink="/admin/salas">Administrar salas y butacas</a>
+        <a routerLink="/admin/funciones">Administrar funciones y horarios</a>
+      </footer>
+    </article>
+
+    <!-- Candy Bar -->
+    <article class="module-card">
+      <h3>Candy Bar</h3>
+
+      <p>
+        Administrar productos, categorias, precios, stock y combos
+        con productos y entradas.
+      </p>
+
+      <footer>
+        <a routerLink="/admin/candy-bar">Administrar Candy-bar</a>
+      </footer>
+    </article>
+
+    <!-- Descuentos y beneficios -->
+    <article class="module-card">
+      <h3>Descuentos y beneficios</h3>
+
+      <p>
+        Configurar descuentos de primera compra, cupones para mayores
+        de 50 años, puntos, recompensas y preventas.
+      </p>
+
+      <footer>
+        <a routerLink="/admin/descuentos">Administrar Descuentos</a>
+      </footer>
+    </article>
+  </section>
+</section>

@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard.js';
 import { authEmpleadoGuard } from './core/guards/auth-empleado.guard.js';
+import { authAdminGuard } from './core/guards/auth-admin.guard.js';
 
 export const routes: Routes = [
   {
-    path: '', redirectTo: '/home', pathMatch: 'full'},
+    path: '', redirectTo: '/home', pathMatch: 'full'
+  },
   {
     path: 'home',
     loadComponent: () => import('./features/home/home').then(c => c.Home),
@@ -62,9 +64,54 @@ export const routes: Routes = [
   // Ruta solo para empleados
   {
     path: 'empleado',
-    loadComponent: () => import('./features/usu-empleado/validar-entrada/validar-entrada').then(c => c.ValidarEntrada),
-    canActivate: [authEmpleadoGuard]
+    canActivate: [authEmpleadoGuard],
+    loadComponent: () => import('./features/usu-empleado/validar-entrada/validar-entrada').then(c => c.ValidarEntrada)
   },
+
+  // Ruta solo para ADMINISTRADORES
+  {
+    path: 'admin',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/usu-admin/usu-admin').then(c => c.UsuAdmin)
+  },
+  {
+    path: 'admin/peliculas',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/peliculas-admin/peliculas-admin').then(c => c.PeliculasAdmin)
+  },
+  {
+    path: 'admin/salas',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/salas-admin/salas-admin.js').then(c => c.SalasAdmin)
+  },
+  {
+    path: 'admin/funciones',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/funciones-admin/funciones-admin.js').then(c => c.FuncionesAdmin)
+  },
+  {
+    path: 'admin/candy-bar',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/candy-bar-admin/candy-bar-admin.js') .then(c => c.CandyBarAdmin)
+  },
+  {
+    path: 'admin/descuentos',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/descuentos-admin.ts/descuentos-admin.js').then(c => c.DescuentosAdmin)
+  },
+
+  {
+    path: 'admin/estadisticas',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/estadisticas/estadisticas').then(c => c.Estadisticas)
+  },
+  {
+    path: 'admin/actividad',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/actividad-admin/actividad-admin').then(c => c.ActividadAdmin)
+  },
+
+  // Ruta para manejar rutas no encontradas
   {
     path: '**',
     redirectTo: '/home'

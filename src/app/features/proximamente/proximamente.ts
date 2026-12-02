@@ -23,7 +23,11 @@ export class Proximamente {
   peliculasProximas = computed(() => {
     const fechaActual = new Date().toISOString().split('T')[0];
 
-    return this.peliculas().filter((pelicula) => pelicula.fecha_estreno > fechaActual);
+    return this.peliculas().filter(
+      (pelicula) =>
+        pelicula.activa &&
+        pelicula.fecha_estreno > fechaActual
+    );
   });
 
   PeliculaPreventa(pelicula: { fecha_estreno: string }): boolean {

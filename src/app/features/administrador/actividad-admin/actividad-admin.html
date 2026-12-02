@@ -1,0 +1,64 @@
+<main class="actividad">
+    <header class="encabezado">
+        <div>
+            <h1>Registro de actividad</h1>
+            <p>Consulta las ultimas acciones registradas en el sistema.</p>
+        </div>
+
+        <button type="button" (click)="cargarActividades()" [disabled]="cargando">
+            {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+        </button>
+    </header>
+
+    @if (error) {
+    <p class="mensaje error">{{ error }}</p>
+    }
+
+    @if (cargando) {
+        <p class="mensaje">Cargando registros...</p>
+    } @else if (actividades.length === 0 && !error) {
+        <section class="vacio">
+            <h2>No hay actividades registradas</h2>
+            <p>Cuando se registren acciones, apareceran en esta lista.</p>
+        </section>
+    } @else if (actividades.length > 0) {
+        <section class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha y hora</th>
+                        <th>Usuario</th>
+                        <th>Accion</th>
+                        <th>Descripcion</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (actividad of actividades; track actividad.id_actividad) {
+                        <tr>
+                            <td>
+                                {{ actividad.fecha_hora | date:'dd/MM/yyyy HH:mm:ss' }}
+                            </td>
+
+                            <td>{{ obtenerNombre(actividad) }}</td>
+
+                            <td>
+                                <span class="accion">
+                                    {{ obtenerAccion(actividad.accion) }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ actividad.descripcion || 'Sin descripcion' }}
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+
+        <p class="cantidad">
+            Mostrando {{ actividades.length }} registros como maximo.
+        </p>
+    }
+</main>

@@ -1,20 +1,49 @@
+```html
 <header class="navbar">
   <div class="brand">
     <h1>Cine</h1>
   </div>
 
-  <!-- Navegación declarativa con routerLink -->
-  <!-- routerLinkActive agrega la clase 'active' a la ruta actual -->
   <nav class="nav-links">
-    <a routerLink="/home" routerLinkActive="active">🏠 Inicio</a>
-    <a routerLink="/proximamente" routerLinkActive="active">Proximamente</a>
+    <a routerLink="/home" routerLinkActive="active">
+      🏠 Inicio
+    </a>
+
+    <a routerLink="/proximamente" routerLinkActive="active">
+      Proximamente
+    </a>
 
     @if (authService.currentUser()) {
-        <a routerLink="/mis-compras" routerLinkActive="active">Mis compras</a>
-      <a routerLink="/perfil" routerLinkActive="active">Mi perfil</a>
-      <a href="#" (click)="logout(); $event.preventDefault()">🚪 Cerrar sesión</a>
+      <a routerLink="/mis-compras" routerLinkActive="active">
+        Mis compras
+      </a>
+
+      <a routerLink="/perfil" routerLinkActive="active">
+        Mi perfil
+      </a>
+
+      @if (authService.currentUserData()?.rol === 'administrador') {
+        <a routerLink="/admin" routerLinkActive="active">
+          Administracion
+        </a>
+
+        <a routerLink="/admin/estadisticas" routerLinkActive="active">
+          Estadisticas
+        </a>
+
+        <a routerLink="/admin/actividad" routerLinkActive="active">
+          Actividad
+        </a>
+      }
+
+      <a href="#" (click)="logout(); $event.preventDefault()">
+        🚪 Cerrar sesion
+      </a>
     } @else {
-      <a routerLink="/login" routerLinkActive="active">🔑 Iniciar sesion</a>
+      <a routerLink="/login" routerLinkActive="active">
+        🔑 Iniciar sesion
+      </a>
     }
   </nav>
 </header>
+```

@@ -1,0 +1,62 @@
+<main class="estadisticas">
+    <header class="encabezado">
+        <h1>Estadisticas</h1>
+        <p>Consulta la actividad comercial del cine.</p>
+    </header>
+
+    <section class="filtro">
+        <label for="fecha">Fecha de consulta</label>
+
+        <div class="filtro-contenido">
+            <input id="fecha" type="date" [(ngModel)]="fecha" [max]="obtenerFechaActual()" />
+
+            <button type="button" (click)="cargarEstadisticas()" [disabled]="cargando">
+                {{ cargando ? 'Cargando...' : 'Consultar' }}
+            </button>
+        </div>
+    </section>
+
+    @if (error) {
+    <p class="mensaje error">{{ error }}</p>
+    }
+
+    @if (cargando) {
+    <p class="mensaje">Cargando estadisticas...</p>
+    } @else {
+    <section class="tarjetas">
+        <article class="tarjeta">
+            <span class="etiqueta">Facturacion del dia</span>
+            <strong>{{ facturacionDiaria | currency:'ARS':'symbol':'1.2-2' }}</strong>
+        </article>
+
+        <article class="tarjeta">
+            <span class="etiqueta">Compras confirmadas</span>
+            <strong>{{ comprasDiarias }}</strong>
+        </article>
+
+        <article class="tarjeta">
+            <span class="etiqueta">Entradas vendidas</span>
+            <strong>{{ entradasVendidas }}</strong>
+        </article>
+    </section>
+
+    <section class="seccion-producto">
+        <h2>Producto de Candy Bar mas vendido</h2>
+
+        @if (productoMasVendido) {
+        <article class="producto">
+            <div>
+                <h3>{{ productoMasVendido.nombre }}</h3>
+                <p>Unidades vendidas</p>
+            </div>
+
+            <strong>{{ productoMasVendido.cantidad }}</strong>
+        </article>
+        } @else {
+        <p class="mensaje">
+            No hay productos vendidos en las compras confirmadas.
+        </p>
+        }
+    </section>
+    }
+</main>

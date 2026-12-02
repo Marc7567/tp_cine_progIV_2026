@@ -8,24 +8,19 @@ export const authAdminGuard: CanActivateFn = async () => {
     const supabase = inject(SupabaseService).client;
     const router = inject(Router);
 
-    // Obtenemos el usuario autenticado.
-    const usuarioActual = authService.currentUser();
+    const { data, error } = await supabase.auth.getSession();
+    const usuario = data.session?.user;
 
-    const { data: { user } } = usuarioActual
-        ? { data: { user: usuarioActual } }
-        : await supabase.auth.getUser();
-
-    // Si no hay una sesion iniciada, volvemos al login.
-    if (!user) {
+    if (error || !usuario) {
         return router.createUrlTree(['/login']);
     }
 
-    // Obtenemos los datos de la tabla usuarios.
-    const usuario = authService.currentUserData()
-        ?? await authService.cargarDatosUsuario(user.id);
+    const datosUsuario =
+        authService.currentUserData()?.id_usuario === usuario.id
+            ? authService.currentUserData()
+            : await authService.cargarDatosUsuario(usuario.id);
 
-    // Solamente el administrador puede acceder.
-    if (usuario?.rol === 'administrador') {
+    if (datosUsuario?.rol === 'administrador') {
         return true;
     }
 

@@ -1,0 +1,309 @@
+<main class="beneficios-admin">
+    <header class="page-header">
+        <div>
+            <h1>Descuentos y beneficios</h1>
+            <p>Configura descuentos, cupones, recompensas y preventas.</p>
+        </div>
+        <button type="button" class="secondary-button" (click)="cargarTodo()">
+            Actualizar
+        </button>
+    </header>
+
+    @if (error) {
+    <div class="message error-message" role="alert">{{ error }}</div>
+    }
+    @if (mensaje) {
+    <div class="message success-message" role="status">{{ mensaje }}</div>
+    }
+
+    <nav class="section-tabs">
+        <button type="button" [class.tab-active]="seccion === 'primera-compra'"
+            (click)="cambiarSeccion('primera-compra')">Primera compra</button>
+        <button type="button" [class.tab-active]="seccion === 'cupones'"
+            (click)="cambiarSeccion('cupones')">Cupones</button>
+        <button type="button" [class.tab-active]="seccion === 'recompensas'"
+            (click)="cambiarSeccion('recompensas')">Recompensas</button>
+        <button type="button" [class.tab-active]="seccion === 'preventas'"
+            (click)="cambiarSeccion('preventas')">Preventas</button>
+    </nav>
+
+    @if (cargando) {
+    <p class="empty-message">Cargando beneficios...</p>
+    } @else {
+    @if (seccion === 'primera-compra') {
+    <section class="panel">
+        <h2>Descuento de primera compra</h2>
+        <p>Configura el porcentaje de descuento que se aplicara a la primera compra de un usuario.</p>
+
+        <form class="simple-form" (ngSubmit)="guardarPrimeraCompra()">
+            <div class="form-group">
+                <label for="porcentajePrimeraCompra">Porcentaje de descuento (%)</label>
+                <input id="porcentajePrimeraCompra" name="porcentajePrimeraCompra" type="number" min="0" max="100"
+                    step="0.01" [(ngModel)]="porcentajePrimeraCompra" required />
+            </div>
+            <button class="primary-button" type="submit" [disabled]="guardando">
+                {{ guardando ? 'Guardando...' : 'Guardar configuracion' }}
+            </button>
+        </form>
+    </section>
+    }
+
+    @if (seccion === 'cupones') {
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <h2>Cupones para usuarios mayores</h2>
+                <p>Configura el porcentaje, la edad minima y la vigencia.</p>
+            </div>
+            <button class="primary-button" type="button" (click)="nuevoCupon()">Nuevo cupon</button>
+        </div>
+
+        @if (mostrarFormularioCupon) {
+        <form class="edit-form" (ngSubmit)="guardarCupon()">
+            <h3>{{ idCuponEditando ? 'Editar cupon' : 'Crear cupon' }}</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="codigoCupon">Codigo</label>
+                    <input id="codigoCupon" name="codigoCupon" [(ngModel)]="cupon.codigo" maxlength="40" required />
+                </div>
+                <div class="form-group">
+                    <label for="porcentajeCupon">Descuento (%)</label>
+                    <input id="porcentajeCupon" name="porcentajeCupon" type="number" min="0" max="100" step="0.01"
+                        [(ngModel)]="cupon.porcentaje_descuento" required />
+                </div>
+                <div class="form-group">
+                    <label for="edadCupon">Edad minima</label>
+                    <input id="edadCupon" name="edadCupon" type="number" min="0" step="1"
+                        [(ngModel)]="cupon.edad_minima" required />
+                </div>
+                <div class="form-group">
+                    <label for="inicioCupon">Fecha de inicio (opcional)</label>
+                    <input id="inicioCupon" name="inicioCupon" type="date" [(ngModel)]="cupon.fecha_inicio" />
+                </div>
+                <div class="form-group">
+                    <label for="finCupon">Fecha de fin (opcional)</label>
+                    <input id="finCupon" name="finCupon" type="date" [(ngModel)]="cupon.fecha_fin" />
+                </div>
+                <div class="form-group checkbox-group">
+                    <label for="activoCupon"><input id="activoCupon" name="activoCupon" type="checkbox"
+                            [(ngModel)]="cupon.activo" /> Cupon activo</label>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="primary-button" type="submit" [disabled]="guardando">Guardar cupon</button>
+                <button class="secondary-button" type="button" (click)="cancelarFormularios()">Cancelar</button>
+            </div>
+        </form>
+        }
+
+        @if (cupones.length === 0) {
+        <p class="empty-message">Todavia no hay cupones registrados.</p>
+        } @else {
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Codigo</th>
+                        <th>Descuento</th>
+                        <th>Edad minima</th>
+                        <th>Vigencia</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of cupones; track item.id_cupon) {
+                    <tr>
+                        <td><strong>{{ item.codigo }}</strong></td>
+                        <td>{{ item.porcentaje_descuento }}%</td>
+                        <td>{{ item.edad_minima }} anos</td>
+                        <td>{{ item.fecha_inicio || 'Sin inicio' }} - {{ item.fecha_fin || 'Sin fin' }}</td>
+                        <td><span class="status" [class.status-active]="item.activo"
+                                [class.status-inactive]="!item.activo">{{ item.activo ? 'Activo' : 'Inactivo' }}</span>
+                        </td>
+                        <td><button type="button" class="edit-button" (click)="editarCupon(item)">Editar</button></td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+    }
+
+    @if (seccion === 'recompensas') {
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <h2>Recompensas</h2>
+                <p>Define los beneficios disponibles y los puntos que cuestan.</p>
+            </div>
+            <button class="primary-button" type="button" (click)="nuevoRecompensa()">Nueva recompensa</button>
+        </div>
+
+        @if (mostrarFormularioRecompensa) {
+        <form class="edit-form" (ngSubmit)="guardarRecompensa()">
+            <h3>{{ idRecompensaEditando ? 'Editar recompensa' : 'Crear recompensa' }}</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nombreRecompensa">Nombre</label>
+                    <input id="nombreRecompensa" name="nombreRecompensa" [(ngModel)]="recompensa.nombre" required />
+                </div>
+                <div class="form-group">
+                    <label for="tipoRecompensa">Tipo</label>
+                    <select id="tipoRecompensa" name="tipoRecompensa" [(ngModel)]="recompensa.tipo" required>
+                        <option value="descuento">Descuento</option>
+                        <option value="producto">Producto</option>
+                        <option value="entrada">Entrada</option>
+                        <option value="combo">Combo</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="valorRecompensa">Valor (opcional)</label>
+                    <input id="valorRecompensa" name="valorRecompensa" type="number" min="0" step="0.01"
+                        [(ngModel)]="recompensa.valor" />
+                </div>
+                <div class="form-group">
+                    <label for="puntosRecompensa">Costo en puntos</label>
+                    <input id="puntosRecompensa" name="puntosRecompensa" type="number" min="0" step="1"
+                        [(ngModel)]="recompensa.costo_puntos" required />
+                </div>
+                <div class="form-group full-width">
+                    <label for="descripcionRecompensa">Descripcion</label>
+                    <textarea id="descripcionRecompensa" name="descripcionRecompensa" rows="3"
+                        [(ngModel)]="recompensa.descripcion"></textarea>
+                </div>
+                <div class="form-group checkbox-group">
+                    <label for="activaRecompensa"><input id="activaRecompensa" name="activaRecompensa" type="checkbox"
+                            [(ngModel)]="recompensa.activa" /> Recompensa activa</label>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="primary-button" type="submit" [disabled]="guardando">Guardar recompensa</button>
+                <button class="secondary-button" type="button" (click)="cancelarFormularios()">Cancelar</button>
+            </div>
+        </form>
+        }
+
+        @if (recompensas.length === 0) {
+        <p class="empty-message">Todavia no hay recompensas registradas.</p>
+        } @else {
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Recompensa</th>
+                        <th>Tipo</th>
+                        <th>Valor</th>
+                        <th>Puntos</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of recompensas; track item.id_recompensa) {
+                    <tr>
+                        <td><strong>{{ item.nombre }}</strong><small class="subtext">{{ item.descripcion }}</small></td>
+                        <td>{{ item.tipo }}</td>
+                        <td>{{ item.valor ?? 'No especificado' }}</td>
+                        <td>{{ item.costo_puntos }}</td>
+                        <td><span class="status" [class.status-active]="item.activa"
+                                [class.status-inactive]="!item.activa">{{ item.activa ? 'Activa' : 'Inactiva' }}</span>
+                        </td>
+                        <td><button type="button" class="edit-button" (click)="editarRecompensa(item)">Editar</button>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+    }
+
+    @if (seccion === 'preventas') {
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <h2>Preventas por pelicula</h2>
+                <p>Configura el periodo y el precio especial de cada preventa.</p>
+            </div>
+            <button class="primary-button" type="button" (click)="nuevaPreventa()">Nueva preventa</button>
+        </div>
+
+        @if (mostrarFormularioPreventa) {
+        <form class="edit-form" (ngSubmit)="guardarPreventa()">
+            <h3>{{ idPreventaEditando ? 'Editar preventa' : 'Crear preventa' }}</h3>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="peliculaPreventa">Pelicula</label>
+                    <select id="peliculaPreventa" name="peliculaPreventa" [(ngModel)]="preventa.id_pelicula" required>
+                        <option [ngValue]="0" disabled>Selecciona una pelicula</option>
+                        @for (pelicula of peliculas(); track pelicula.id_pelicula) {
+                        <option [ngValue]="pelicula.id_pelicula">{{ pelicula.titulo }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="inicioPreventa">Fecha de inicio</label>
+                    <input id="inicioPreventa" name="inicioPreventa" type="date" [(ngModel)]="preventa.fecha_inicio"
+                        required />
+                </div>
+                <div class="form-group">
+                    <label for="finPreventa">Fecha de fin</label>
+                    <input id="finPreventa" name="finPreventa" type="date" [(ngModel)]="preventa.fecha_fin" required />
+                </div>
+                <div class="form-group">
+                    <label for="precioPreventa">Precio especial</label>
+                    <input id="precioPreventa" name="precioPreventa" type="number" min="0" step="0.01"
+                        [(ngModel)]="preventa.precio_especial" required />
+                </div>
+                <div class="form-group checkbox-group">
+                    <label for="habilitadaPreventa"><input id="habilitadaPreventa" name="habilitadaPreventa"
+                            type="checkbox" [(ngModel)]="preventa.habilitada" /> Preventa habilitada</label>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="primary-button" type="submit" [disabled]="guardando || peliculas().length === 0">Guardar
+                    preventa</button>
+                <button class="secondary-button" type="button" (click)="cancelarFormularios()">Cancelar</button>
+            </div>
+        </form>
+        }
+
+        @if (preventas.length === 0) {
+        <p class="empty-message">Todavia no hay preventas registradas.</p>
+        } @else {
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pelicula</th>
+                        <th>Periodo</th>
+                        <th>Precio especial</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of preventas; track item.id_preventa) {
+                    <tr>
+                        <td>{{ nombrePelicula(item.id_pelicula) }}</td>
+                        <td>{{ item.fecha_inicio }} - {{ item.fecha_fin }}</td>
+                        <td>{{ item.precio_especial | currency:'ARS':'symbol':'1.2-2' }}</td>
+                        <td><span class="status" [class.status-active]="item.habilitada"
+                                [class.status-inactive]="!item.habilitada">{{ item.habilitada ? 'Habilitada' :
+                                'Deshabilitada' }}</span></td>
+                        <td><button type="button" class="edit-button" (click)="editarPreventa(item)">Editar</button>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+    }
+    }
+</main>

@@ -7,6 +7,7 @@ import { PreventaService } from '../../core/services/preventa.service.js';
 import { AlertaVentaService } from '../../core/services/alerta-venta.service.js';
 import { SupabaseService } from '../../core/services/supabase.service.js';
 import { Resena } from '../../core/models/resenas.interface.js';
+import { VisitasPeliculaService } from '../../core/services/visitas-pelicula.service.js';
 
 import { EdadMinimaPipe } from '../../shared/pipes/edad-minima.pipe.js';
 import { DuracionPipe } from '../../shared/pipes/duracion.pipe.js';
@@ -26,6 +27,8 @@ export class PeliculaDetail {
   private peliculaService = inject(PeliculaService);
   private funcionesService = inject(FuncionesService);
   private resenaService = inject(ResenaService);
+  private visitasPeliculaService = inject(VisitasPeliculaService);
+  private ultimaVisitaRegistrada: number | null = null;
   private preventaService = inject(PreventaService);
   private alertaVentaService = inject(AlertaVentaService);
   private supabase = inject(SupabaseService).client;
@@ -74,7 +77,7 @@ export class PeliculaDetail {
 
   alertaActivada = computed(() => {
     const peliculaActual = this.pelicula();
-    return peliculaActual? this.alertaVentaService.tieneAlerta(peliculaActual.id_pelicula) : false;
+    return peliculaActual ? this.alertaVentaService.tieneAlerta(peliculaActual.id_pelicula) : false;
   });
 
   constructor() {
@@ -84,12 +87,19 @@ export class PeliculaDetail {
       const idPelicula = Number(this.id());
       const peliculaActual = this.pelicula();
 
-      if (!peliculaActual) {
+      if (!peliculaActual || !Number.isInteger(idPelicula) || idPelicula <= 0) {
         return;
       }
 
       this.funcionesService.cargarFuncionesPorPelicula(idPelicula);
       this.cargarResenas(idPelicula);
+
+      // Evita duplicar visitas.
+      if (this.ultimaVisitaRegistrada !== idPelicula) {
+        this.ultimaVisitaRegistrada = idPelicula;
+
+        void this.visitasPeliculaService.registrarVisita(idPelicula);
+      }
     });
   }
 

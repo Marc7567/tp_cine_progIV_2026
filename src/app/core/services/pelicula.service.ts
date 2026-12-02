@@ -1,15 +1,35 @@
 import { Injectable, signal, computed, inject, DestroyRef } from '@angular/core';
 import { SupabaseService } from './supabase.service.js';
-import { pelicula ,PeliculaMasVendida } from '../models/pelicula.interface.js';
+import { ActividadService } from './services-admin/actividad.service.js';
+import { pelicula, PeliculaMasVendida } from '../models/pelicula.interface.js';
 import { RealtimeChannel } from '@supabase/supabase-js';
 
-@Injectable({ 
-    providedIn: 'root' 
-})
+interface PeliculaConGenerosFila {
+    id_pelicula: number;
+    titulo: string;
+    imagen: string | null;
+    sinopsis: string | null;
+    duracion_minutos: number;
+    fecha_estreno: string;
+    edad_minima: number;
+    disponible_principal: boolean;
+    activa: boolean;
+    pelicula_genero: {
+        generos: {
+            id_genero: number;
+            nombre: string;
+        } | null;
+    }[] | null;
+}
 
+@Injectable({
+    providedIn: 'root'
+})
 export class PeliculaService {
     private supabase = inject(SupabaseService).client;
+    private actividadService = inject(ActividadService);
     private destroyRef = inject(DestroyRef);
+
     private peliculasSignal = signal<pelicula[]>([]);
 
     cargando = signal(false);
@@ -18,95 +38,99 @@ export class PeliculaService {
     private channel!: RealtimeChannel;
 
     constructor() {
-        this.cargarPeliculasDesdeDB();
+        void this.recargarPeliculas();
+
         this.channel = this.iniciarRealtime();
 
-        // Limpiamos la suscripcion cuando el servicio se destruye
-        this.destroyRef.onDestroy(() => {this.supabase.removeChannel(this.channel);});
+        // Limpiamos la suscripcion cuando el servicio se destruye.
+        this.destroyRef.onDestroy(() => {
+            void this.supabase.removeChannel(this.channel);
+        });
     }
 
-    // Cargamos peliculas desde Supabase
-    private async cargarPeliculasDesdeDB(): Promise<void> {
+    // Cargar peliculas desde Supabase.
+    async recargarPeliculas(): Promise<void> {
         this.cargando.set(true);
 
-        const { data, error } = await this.supabase
-            .from('peliculas')
-            .select(`*, pelicula_genero (generos (id_genero,nombre))`)
-            .order('titulo', { ascending: true });
+        try {
+            const { data, error } = await this.supabase
+                .from('peliculas')
+                .select('*, pelicula_genero(generos(id_genero,nombre))')
+                .order('titulo', { ascending: true });
 
-    if (error) {
-        console.error( 'Error al cargar películas desde Supabase:', error.message);
-    } else {
-        const peliculas = (data || []).map((pelicula: any) => ({
-            id_pelicula: pelicula.id_pelicula,
-            titulo: pelicula.titulo,
-            imagen: pelicula.imagen,
-            sinopsis: pelicula.sinopsis,
-            duracion_minutos: pelicula.duracion_minutos,
-            fecha_estreno: pelicula.fecha_estreno,
-            edad_minima: pelicula.edad_minima,
-            disponible_principal: pelicula.disponible_principal,
-            activa: pelicula.activa,
+            if (error) {
+                console.error(
+                    'Error al cargar peliculas:',
+                    error.message
+                );
+                return;
+            }
 
-            generos: (pelicula.pelicula_genero || [])
-                .map((relacion: any) => relacion.generos?.nombre)
-                .filter((nombre: string | undefined) => nombre)
+            const filas = (data ?? []) as unknown as PeliculaConGenerosFila[];
+
+            const peliculas: pelicula[] = filas.map((fila) => ({
+                id_pelicula: fila.id_pelicula,
+                titulo: fila.titulo,
+                imagen: fila.imagen,
+                sinopsis: fila.sinopsis,
+                duracion_minutos: fila.duracion_minutos,
+                fecha_estreno: fila.fecha_estreno,
+                edad_minima: fila.edad_minima,
+                disponible_principal: fila.disponible_principal,
+                activa: fila.activa,
+                generos: (fila.pelicula_genero ?? [])
+                    .map((relacion) => relacion.generos?.nombre)
+                    .filter(
+                        (nombre): nombre is string =>
+                            nombre !== undefined
+                    )
             }));
 
-        this.peliculasSignal.set(peliculas);
+            this.peliculasSignal.set(peliculas);
+        } finally {
+            this.cargando.set(false);
+        }
     }
 
-    this.cargando.set(false);
-    }
-
-    // REALTIME — Escucha cambios en la tabla 'peliculas'
+    // Escuchar cambios en la tabla peliculas.
     private iniciarRealtime(): RealtimeChannel {
         return this.supabase
             .channel('peliculas-realtime')
-            .on('postgres_changes',
-                { event: '*', schema: 'public', table: 'peliculas' },
-                (payload) => {
-                console.log('Cambio en tiempo real:', payload.eventType, payload);
-                switch (payload.eventType) {
-
-                    // INSERT — se agregó una nueva película
-                    case 'INSERT':
-                    this.peliculasSignal.update(peliculas => [...peliculas, payload.new as pelicula]);
-                    break;
-
-                    // UPDATE — se modificó una película
-                    case 'UPDATE':
-                    this.peliculasSignal.update(peliculas =>
-                        peliculas.map(p => p.id_pelicula === (payload.new as pelicula).id_pelicula? payload.new as pelicula: p)
-                    );
-                    break;
-
-                    // DELETE — se eliminó una película
-                    case 'DELETE':
-                    this.peliculasSignal.update(peliculas =>
-                        peliculas.filter(p => p.id_pelicula !== (payload.old as { id_pelicula: number }).id_pelicula)
-                    );
-                    break;
+            .on(
+                'postgres_changes',
+                {
+                    event: '*',
+                    schema: 'public',
+                    table: 'peliculas'
+                },
+                () => {
+                    void this.recargarPeliculas();
                 }
-            }
-        )
-        .subscribe();
+            )
+            .subscribe();
     }
-    
+ 
+    // Obtener las tres peliculas mas vendidas.
     async obtener3PelisMasVendidas(): Promise<PeliculaMasVendida[]> {
         const { data, error } = await this.supabase
             .from('entradas')
-            .select(`id_funcion, funciones!inner(id_pelicula)`);
+            .select('id_funcion, funciones!inner(id_pelicula)');
 
         if (error) {
-            console.error('Error al obtener películas más vendidas:', error.message);
+            console.error(
+                'Error al obtener peliculas mas vendidas:',
+                error.message
+            );
+
             return [];
         }
 
         const cantidades = new Map<number, number>();
 
         for (const entrada of data ?? []) {
-            const funcion = Array.isArray(entrada.funciones) ? entrada.funciones[0] : entrada.funciones;
+            const funcion = Array.isArray(entrada.funciones)
+                ? entrada.funciones[0]
+                : entrada.funciones;
 
             if (!funcion) {
                 continue;
@@ -114,7 +138,10 @@ export class PeliculaService {
 
             const idPelicula = funcion.id_pelicula;
 
-            cantidades.set(idPelicula, (cantidades.get(idPelicula) ?? 0) + 1);
+            cantidades.set(
+                idPelicula,
+                (cantidades.get(idPelicula) ?? 0) + 1
+            );
         }
 
         return Array.from(cantidades.entries())
@@ -126,10 +153,177 @@ export class PeliculaService {
             }));
     }
 
-    // Obtener una película por ID
+    // Obtener una pelicula por ID.
     getPeliculaById(id: number) {
         return computed(() =>
-            this.peliculasSignal().find(pelicula => pelicula.id_pelicula === id)
+            this.peliculasSignal().find(
+                pelicula => pelicula.id_pelicula === id
+            )
         );
+    }
+
+    // Obtener los generos disponibles.
+    async obtenerGeneros(): Promise<{ id_genero: number; nombre: string }[]> {
+        const { data, error } = await this.supabase
+            .from('generos')
+            .select('id_genero, nombre')
+            .order('nombre', { ascending: true });
+
+        if (error) {
+            console.error(
+                'Error al obtener generos:',
+                error.message
+            );
+
+            throw new Error('No se pudieron cargar los generos.');
+        }
+
+        return (data ?? []) as {
+            id_genero: number;
+            nombre: string;
+        }[];
+    }
+
+    // Crear una pelicula y asociar sus generos.
+    async crearPelicula(
+        datos: Omit<pelicula, 'id_pelicula' | 'generos'>,
+        generosIds: number[]
+    ): Promise<void> {
+        const { data, error } = await this.supabase
+            .from('peliculas')
+            .insert(datos)
+            .select('id_pelicula')
+            .single();
+
+        if (error || !data) {
+            throw new Error(
+                error?.message ?? 'No se pudo crear la pelicula.'
+            );
+        }
+
+        const relaciones = generosIds.map((id_genero) => ({
+            id_pelicula: data.id_pelicula,
+            id_genero
+        }));
+
+        if (relaciones.length > 0) {
+            const { error: errorGeneros } = await this.supabase
+                .from('pelicula_genero')
+                .insert(relaciones);
+
+            if (errorGeneros) {
+                // Evitamos dejar una pelicula incompleta si fallan
+                // sus asociaciones de generos.
+                const { error: errorRollback } = await this.supabase
+                    .from('peliculas')
+                    .delete()
+                    .eq('id_pelicula', data.id_pelicula);
+
+                if (errorRollback) {
+                    console.error(
+                        'No se pudo eliminar la pelicula incompleta:',
+                        errorRollback.message
+                    );
+                }
+
+                throw new Error(
+                    'La pelicula no se pudo asociar a sus generos: ' +
+                    errorGeneros.message
+                );
+            }
+        }
+
+        // Registrar solo despues de completar la creacion.
+        await this.actividadService.registrar(
+            'crear_pelicula',
+            `Se creo la pelicula "${datos.titulo}" (ID: ${data.id_pelicula}).`
+        );
+
+        await this.recargarPeliculas();
+    }
+
+    // Editar una pelicula existente y actualizar sus generos.
+    async actualizarPelicula(
+        id: number,
+        datos: Omit<pelicula, 'id_pelicula' | 'generos'>,
+        generosIds: number[]
+    ): Promise<void> {
+        const { error } = await this.supabase
+            .from('peliculas')
+            .update(datos)
+            .eq('id_pelicula', id);
+
+        if (error) {
+            throw new Error(
+                'No se pudo actualizar la pelicula: ' + error.message
+            );
+        }
+
+        const { error: errorEliminar } = await this.supabase
+            .from('pelicula_genero')
+            .delete()
+            .eq('id_pelicula', id);
+
+        if (errorEliminar) {
+            throw new Error(
+                'No se pudieron actualizar los generos: ' +
+                errorEliminar.message
+            );
+        }
+
+        const relaciones = generosIds.map((id_genero) => ({
+            id_pelicula: id,
+            id_genero
+        }));
+
+        if (relaciones.length > 0) {
+            const { error: errorGeneros } = await this.supabase
+                .from('pelicula_genero')
+                .insert(relaciones);
+
+            if (errorGeneros) {
+                throw new Error(
+                    'No se pudieron guardar los generos: ' +
+                    errorGeneros.message
+                );
+            }
+        }
+
+        // Registrar solo despues de actualizar la pelicula y sus generos.
+        await this.actividadService.registrar(
+            'editar_pelicula',
+            `Se modifico la pelicula "${datos.titulo}" (ID: ${id}).`
+        );
+
+        await this.recargarPeliculas();
+    }
+
+    // Baja logica: conserva la pelicula y sus relaciones.
+    async desactivarPelicula(id: number): Promise<void> {
+        const { data, error } = await this.supabase
+            .from('peliculas')
+            .update({
+                activa: false,
+                disponible_principal: false
+            })
+            .eq('id_pelicula', id)
+            .select('id_pelicula, titulo')
+            .maybeSingle();
+
+        if (error) {
+            throw new Error('No se pudo desactivar la pelicula: ' + error.message);
+        }
+
+        if (!data) {
+            throw new Error('No se encontro la pelicula para desactivarla.');
+        }
+
+        // Registrar solo si Supabase confirmo la actualizacion.
+        await this.actividadService.registrar(
+            'desactivar_pelicula',
+            `Se desactivo la pelicula "${data.titulo}" (ID: ${id}).`
+        );
+
+        await this.recargarPeliculas();
     }
 }

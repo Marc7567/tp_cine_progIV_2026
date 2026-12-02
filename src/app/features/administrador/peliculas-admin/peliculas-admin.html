@@ -1,0 +1,192 @@
+<main class="admin-movies">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">ADMINISTRACION</p>
+            <h1>Gestion de peliculas</h1>
+            <p>Administra el catalogo y las peliculas que aparecen en Inicio.</p>
+        </div>
+
+        <button type="button" class="primary-button" (click)="abrirFormulario()">
+            Nueva pelicula
+        </button>
+    </header>
+
+    @if (mensaje()) {
+    <p class="message success" role="status">{{ mensaje() }}</p>
+    }
+
+    @if (error()) {
+    <p class="message error" role="alert">{{ error() }}</p>
+    }
+
+    @if (mostrarFormulario()) {
+    <section class="form-card">
+        <h2>
+            {{ peliculaEditando() === null ? 'Crear pelicula' : 'Editar pelicula' }}
+        </h2>
+
+        <form [formGroup]="peliculaForm" (ngSubmit)="guardarPelicula()">
+            <label for="titulo">Titulo</label>
+            <input id="titulo" type="text" formControlName="titulo">
+
+            @if (
+                peliculaForm.controls.titulo.touched &&
+                peliculaForm.controls.titulo.invalid
+            ) {
+                <small>El titulo es obligatorio.</small>
+            }
+
+            <label for="imagen">URL de la imagen</label>
+            <input id="imagen" type="url" formControlName="imagen">
+            @if (
+                peliculaForm.controls.imagen.touched &&
+                peliculaForm.controls.imagen.invalid
+            ) {
+                <small>Ingresa una URL valida.</small>
+            }
+
+            <label for="sinopsis">Sinopsis</label>
+            <textarea id="sinopsis" formControlName="sinopsis"></textarea>
+
+            <label for="duracion">Duracion</label>
+            <input id="duracion" type="number" formControlName="duracion_minutos">
+            @if (
+                peliculaForm.controls.duracion_minutos.touched &&
+                peliculaForm.controls.duracion_minutos.invalid
+            ) {
+                <small>La duracion debe ser un numero mayor a 0.</small>
+            }
+
+            <label for="fecha">Fecha de estreno</label>
+            <input id="fecha" type="date" formControlName="fecha_estreno">
+            @if (
+                peliculaForm.controls.fecha_estreno.touched &&
+                peliculaForm.controls.fecha_estreno.invalid
+            ) {
+                <small>La fecha de estreno es obligatoria.</small>
+            }
+
+            <label for="edad">Edad minima</label>
+            <input id="edad" type="number" formControlName="edad_minima">
+            @if (
+                peliculaForm.controls.edad_minima.touched &&
+                peliculaForm.controls.edad_minima.invalid
+            ) {
+                <small>La edad minima debe estar entre 0 y 18.</small>
+            }
+
+            <label>
+                <input type="checkbox" formControlName="disponible_principal">
+                Disponible en la pantalla principal
+            </label>
+
+            <label>
+                <input type="checkbox" formControlName="activa">
+                Pelicula activa
+            </label>
+
+            <fieldset>
+                <legend>Generos</legend>
+
+                @for (genero of generos(); track genero.id_genero) {
+                    <label>
+                        <input
+                            type="checkbox"
+                            [checked]="generoSeleccionado(genero.id_genero)"
+                            (change)="cambiarGeneroDesdeEvento(genero.id_genero, $event)"
+                        >
+                        {{ genero.nombre }}
+                    </label>
+                }
+            </fieldset>
+
+            <button type="submit" [disabled]="guardando()">
+                {{ guardando() ? 'Guardando...' : 'Guardar pelicula' }}
+            </button>
+
+            <button type="button" (click)="cancelarEdicion()">
+                Cancelar
+            </button>
+        </form>
+    </section>
+    }
+
+    <section class="catalog-section">
+        <div class="catalog-heading">
+            <h2>Catalogo</h2>
+            <span>{{ peliculas().length }} peliculas</span>
+        </div>
+
+        @if (cargando()) {
+        <p class="empty-state">Cargando peliculas...</p>
+        } @else {
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pelicula</th>
+                        <th>Estreno</th>
+                        <th>Duracion</th>
+                        <th>Generos</th>
+                        <th>Estado</th>
+                        <th>Inicio</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (pelicula of peliculas(); track pelicula.id_pelicula) {
+                    <tr>
+                        <td>
+                            <div class="movie-cell">
+                                @if (pelicula.imagen) {
+                                <img [src]="pelicula.imagen" [alt]="pelicula.titulo" />
+                                } @else {
+                                <div class="no-image">Sin imagen</div>
+                                }
+
+                                <strong>{{ pelicula.titulo }}</strong>
+                            </div>
+                        </td>
+
+                        <td>{{ pelicula.fecha_estreno | date:'dd/MM/yyyy' }}</td>
+                        <td>{{ pelicula.duracion_minutos }} min</td>
+                        <td>{{ pelicula.generos.join(', ') || 'Sin genero' }}</td>
+
+                        <td>
+                            <span [class.inactive]="!pelicula.activa" class="status">
+                                {{ pelicula.activa ? 'Activa' : 'Inactiva' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ pelicula.disponible_principal ? 'Si' : 'No' }}
+                        </td>
+
+                        <td>
+                            <div class="row-actions">
+                                <button type="button" class="edit-button" (click)="editarPelicula(pelicula)">
+                                    Editar
+                                </button>
+
+                                @if (pelicula.activa) {
+                                <button type="button" class="deactivate-button" (click)="desactivarPelicula(pelicula)">
+                                    Desactivar
+                                </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            Todavia no hay peliculas cargadas.
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+</main>

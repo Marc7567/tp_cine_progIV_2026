@@ -42,6 +42,10 @@ export class Home {
     fechaLimite.setDate(fechaLimite.getDate() + 7);
 
     const peliculasDisponibles = this.peliculas().filter((pelicula) => {
+      if (!pelicula.activa || !pelicula.disponible_principal) {
+        return false;
+      }
+
       const estreno = new Date(pelicula.fecha_estreno + 'T00:00:00');
 
       return estreno <= fechaLimite;
