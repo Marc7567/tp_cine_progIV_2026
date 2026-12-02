@@ -278,3 +278,77 @@ td select {
 .empty-message {
     padding: 18px 0;
 }
+
+.sala-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sala-card-select {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sala-card-select:focus-visible {
+    outline: 2px solid var(--primary-color, #5260ff);
+    outline-offset: 4px;
+}
+
+.room-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.sala-inactiva {
+    opacity: 0.75;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-active {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.status-inactive {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.danger-button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #fff;
+    background: #b91c1c;
+    cursor: pointer;
+}
+
+.danger-button:hover:not(:disabled) {
+    background: #991b1b;
+}
+
+.danger-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

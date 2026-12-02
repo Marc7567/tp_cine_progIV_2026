@@ -12,6 +12,7 @@ export interface SalaFuncionAdmin {
     numero: number;
     nombre: string | null;
     capacidad: number;
+    activa: boolean;
 }
 
 export interface FuncionAdmin {
@@ -65,7 +66,7 @@ export class FuncionesAdminService {
     async listarSalas(): Promise<SalaFuncionAdmin[]> {
         const { data, error } = await this.supabase
             .from('salas')
-            .select('id_sala, numero, nombre, capacidad')
+            .select('id_sala, numero, nombre, capacidad, activa')
             .order('numero', { ascending: true });
 
         if (error) {
@@ -77,6 +78,8 @@ export class FuncionesAdminService {
 
     async crearFuncion(datos: DatosFuncionAdmin): Promise<void> {
         this.validarDatos(datos);
+
+        await this.validarSalaActiva(datos.id_sala);
 
         const { error } = await this.supabase
             .from('funciones')
@@ -103,25 +106,22 @@ export class FuncionesAdminService {
         datos: DatosFuncionAdmin
     ): Promise<void> {
         this.validarDatos(datos);
-
-        const { error } = await this.supabase
+        const { data: funcionActual, error: errorFuncion } = await this.supabase
             .from('funciones')
-            .update({
-                id_pelicula: datos.id_pelicula,
-                id_sala: datos.id_sala,
-                fecha: datos.fecha,
-                hora_inicio: datos.hora_inicio,
-                hora_fin: datos.hora_fin,
-                modalidad: datos.modalidad,
-                idioma: datos.idioma,
-                precio_base: datos.precio_base,
-                precio_preventa: datos.precio_preventa,
-                activa: datos.activa
-            })
-            .eq('id_funcion', idFuncion);
+            .select('id_sala')
+            .eq('id_funcion', idFuncion)
+            .maybeSingle();
 
-        if (error) {
-            throw new Error('No se pudo actualizar la funcion: ' + error.message);
+        if (errorFuncion) {
+            throw new Error('No se pudo comprobar la funcion actual: ' + errorFuncion.message);
+        }
+
+        if (!funcionActual) {
+            throw new Error('No se encontro la funcion que intentas actualizar.');
+        }
+
+        if (Number(funcionActual.id_sala) !== Number(datos.id_sala)) {
+            await this.validarSalaActiva(datos.id_sala);
         }
     }
 
@@ -191,6 +191,24 @@ export class FuncionesAdminService {
                 datos.precio_preventa < 0)
         ) {
             throw new Error('El precio de preventa no puede ser negativo.');
+        }
+    }
+
+    private async validarSalaActiva(idSala: number): Promise<void> {
+        const { data: sala, error } = await this.supabase
+            .from('salas')
+            .select('id_sala, activa')
+            .eq('id_sala', idSala)
+            .maybeSingle();
+
+        if (error) {
+            throw new Error('No se pudo comprobar el estado de la sala: ' + error.message);
+        }
+        if (!sala) {
+            throw new Error('La sala seleccionada no existe.');
+        }
+        if (!sala.activa) {
+            throw new Error('No se pueden crear funciones en una sala desactivada.');
         }
     }
 }

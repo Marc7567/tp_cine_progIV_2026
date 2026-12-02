@@ -6,6 +6,7 @@ export interface Sala {
     numero: number;
     nombre: string | null;
     capacidad: number;
+    activa: boolean;
 }
 
 export interface ButacaAdmin {
@@ -32,7 +33,7 @@ export class SalasAdminService {
     async listarSalas(): Promise<Sala[]> {
         const { data, error } = await this.supabase
             .from('salas')
-            .select('id_sala, numero, nombre, capacidad')
+            .select('id_sala, numero, nombre, capacidad, activa')
             .order('numero', { ascending: true });
 
         if (error) {
@@ -136,4 +137,43 @@ export class SalasAdminService {
             throw new Error('No se pudo actualizar la butaca: ' + error.message);
         }
     }
+
+
+    async actualizarSala(
+        idSala: number,
+        numero: number,
+        nombre: string
+    ): Promise<void> {
+        if (!Number.isInteger(Number(numero)) || Number(numero) <= 0) {
+            throw new Error('El numero de sala debe ser un entero mayor que cero.');
+        }
+
+        const { error } = await this.supabase.rpc('actualizar_sala', {
+            p_id_sala: idSala,
+            p_numero: Number(numero),
+            p_nombre: nombre.trim() || null
+        });
+
+        if (error) {
+            throw new Error('No se pudo actualizar la sala: ' + error.message);
+        }
+    }
+
+    async cambiarEstadoSala(
+        idSala: number,
+        activa: boolean
+    ): Promise<void> {
+        const { error } = await this.supabase
+            .from('salas')
+            .update({ activa })
+            .eq('id_sala', idSala);
+
+        if (error) {
+            throw new Error(
+                `No se pudo ${activa ? 'activar' : 'desactivar'} la sala: ` +
+                error.message
+            );
+        }
+    }
+
 }

@@ -17,58 +17,11 @@
     margin-bottom: 2rem;
 }
 
-.eyebrow {
-    margin: 0 0 0.5rem;
-    color: #3498db;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-}
-
 .page-header h1 {
     margin: 0 0 0.5rem;
     font-size: clamp(1.7rem, 3vw, 2.4rem);
 }
 
-.page-header p:last-child {
-    margin: 0;
-    color: #718096;
-}
-
-.primary-button,
-.secondary-button,
-.edit-button,
-.deactivate-button {
-    border: 0;
-    border-radius: 6px;
-    padding: 0.7rem 1rem;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.primary-button {
-    background: #3498db;
-    color: white;
-}
-
-.primary-button:hover {
-    background: #2980b9;
-}
-
-.primary-button:disabled,
-.secondary-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.secondary-button {
-    background: #e2e8f0;
-    color: #2d3748;
-}
-
-.form-card,
 .catalog-section {
     margin-bottom: 2rem;
     padding: 1.5rem;
@@ -78,89 +31,16 @@
     box-shadow: 0 4px 15px rgba(44, 62, 80, 0.06);
 }
 
-.form-card h2,
-.catalog-heading h2 {
-    margin-top: 0;
-}
-
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-}
-
-.field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    margin-bottom: 1rem;
-}
-
-.field label,
-.genres-field legend {
-    font-weight: 600;
-}
-
-.field input,
-.field textarea {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 0.75rem;
-    border: 1px solid #cbd5e0;
-    border-radius: 6px;
-    color: #2d3748;
-    font: inherit;
-}
-
-.field input:focus,
-.field textarea:focus {
-    outline: 2px solid #90cdf4;
-    border-color: #3498db;
-}
-
-.field textarea {
-    resize: vertical;
-}
-
-.genres-field {
-    margin: 0 0 1.2rem;
-    padding: 1rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-}
-
-.genres-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem 1.2rem;
-    margin-top: 0.7rem;
-}
-
-.genre-option,
-.checks label {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-}
-
-.checks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.2rem;
-    margin: 1rem 0 1.5rem;
-}
-
-.form-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.75rem;
-}
-
 .catalog-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.catalog-heading h2 {
+    margin: 0;
 }
 
 .catalog-heading span {
@@ -238,6 +118,18 @@ th {
     gap: 0.45rem;
 }
 
+.edit-button,
+.deactivate-button,
+.back-button {
+    border: 0;
+    border-radius: 6px;
+    padding: 0.7rem 1rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
 .edit-button {
     background: #ebf8ff;
     color: #2b6cb0;
@@ -254,6 +146,22 @@ th {
 
 .deactivate-button:hover {
     background: #fed7d7;
+}
+
+.back-button {
+    background: #3498db;
+    color: white;
+}
+
+.back-button:hover {
+    background: #2980b9;
+}
+
+.edit-button:focus-visible,
+.deactivate-button:focus-visible,
+.back-button:focus-visible {
+    outline: 2px solid #3498db;
+    outline-offset: 3px;
 }
 
 .message {
@@ -276,33 +184,4 @@ th {
     padding: 2rem;
     color: #718096;
     text-align: center;
-}
-
-
-.module-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.module-actions button {
-  padding: 11px 16px;
-  color: #fff;
-  background: #5260ff;
-  border: none;
-  border-radius: 8px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.module-actions button:hover {
-  background: #414ee5;
-}
-
-.module-actions button:focus-visible {
-  outline: 2px solid #5260ff;
-  outline-offset: 3px;
 }

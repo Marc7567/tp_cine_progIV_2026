@@ -9,150 +9,130 @@
   </header>
 
   @if (error) {
-    <div class="message error-message" role="alert">{{ error }}</div>
+  <div class="message error-message" role="alert">{{ error }}</div>
   }
 
   @if (mensaje) {
-    <div class="message success-message" role="status">{{ mensaje }}</div>
+  <div class="message success-message" role="status">{{ mensaje }}</div>
   }
 
   @if (mostrarFormulario) {
-    <section class="panel">
-      <div class="section-heading">
-        <h2>{{ idFuncionEditando ? 'Editar funcion' : 'Crear funcion' }}</h2>
+  <section class="panel">
+    <div class="section-heading">
+      <h2>{{ idFuncionEditando ? 'Editar funcion' : 'Crear funcion' }}</h2>
+      <button type="button" class="secondary-button" (click)="cancelarFormulario()">
+        Cancelar
+      </button>
+    </div>
+
+    <form (ngSubmit)="guardarFuncion()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="pelicula">Pelicula</label>
+          <select id="pelicula" name="pelicula" [(ngModel)]="formulario.id_pelicula" required>
+            <option [ngValue]="0" disabled>Selecciona una pelicula</option>
+            @for (pelicula of peliculas; track pelicula.id_pelicula) {
+            <option [ngValue]="pelicula.id_pelicula">
+              {{ pelicula.titulo }}
+            </option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="sala">Sala</label>
+
+          <select id="sala" name="sala" [(ngModel)]="formulario.id_sala" required>
+            <option [ngValue]="0" disabled>Selecciona una sala</option>
+
+            @for (sala of salasDisponibles; track sala.id_sala) {
+              <option [ngValue]="sala.id_sala">
+                Sala {{ sala.numero }}
+                @if (sala.nombre) {
+                  - {{ sala.nombre }}
+                  }
+                  - {{ sala.capacidad }} butacas
+                @if (!sala.activa) {
+                  (Desactivada: funcion existente)
+                }
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="fecha">Fecha</label>
+          <input id="fecha" name="fecha" type="date" [(ngModel)]="formulario.fecha" required />
+        </div>
+
+        <div class="form-group">
+          <label for="horaInicio">Hora de inicio</label>
+          <input id="horaInicio" name="horaInicio" type="time" [(ngModel)]="formulario.hora_inicio" required />
+        </div>
+
+        <div class="form-group">
+          <label for="horaFin">Hora de finalizacion</label>
+          <input id="horaFin" name="horaFin" type="time" [(ngModel)]="formulario.hora_fin" required />
+        </div>
+
+        <div class="form-group">
+          <label for="modalidad">Modalidad</label>
+          <select id="modalidad" name="modalidad" [(ngModel)]="formulario.modalidad" required>
+            <option value="2D">2D</option>
+            <option value="3D">3D</option>
+            <option value="4D">4D</option>
+            <option value="5D">5D</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="idioma">Idioma</label>
+          <select id="idioma" name="idioma" [(ngModel)]="formulario.idioma" required>
+            <option value="español">Español</option>
+            <option value="subtitulado">Subtitulado</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="precioBase">Precio base</label>
+          <input id="precioBase" name="precioBase" type="number" min="0" step="0.01"
+            [(ngModel)]="formulario.precio_base" required />
+        </div>
+
+        <div class="form-group">
+          <label for="precioPreventa">Precio de preventa (opcional)</label>
+          <input id="precioPreventa" name="precioPreventa" type="number" min="0" step="0.01"
+            [(ngModel)]="formulario.precio_preventa" placeholder="Dejar vacio si no corresponde" />
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label for="activa">
+            <input id="activa" name="activa" type="checkbox" [(ngModel)]="formulario.activa" />
+            Funcion activa
+          </label>
+        </div>
+      </div>
+
+      @if (peliculas.length === 0) {
+      <p class="help-text">Primero debes registrar al menos una pelicula activa.</p>
+      }
+
+      @if (salas.length === 0) {
+      <p class="help-text">Primero debes crear al menos una sala.</p>
+      }
+
+      <div class="form-actions">
+        <button type="submit" class="primary-button"
+          [disabled]="guardando || peliculas.length === 0 || salas.length === 0">
+          {{ guardando ? 'Guardando...' : 'Guardar funcion' }}
+        </button>
+
         <button type="button" class="secondary-button" (click)="cancelarFormulario()">
           Cancelar
         </button>
       </div>
-
-      <form (ngSubmit)="guardarFuncion()">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="pelicula">Pelicula</label>
-            <select id="pelicula" name="pelicula" [(ngModel)]="formulario.id_pelicula" required>
-              <option [ngValue]="0" disabled>Selecciona una pelicula</option>
-              @for (pelicula of peliculas; track pelicula.id_pelicula) {
-                <option [ngValue]="pelicula.id_pelicula">
-                  {{ pelicula.titulo }}
-                </option>
-              }
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="sala">Sala</label>
-            <select id="sala" name="sala" [(ngModel)]="formulario.id_sala" required>
-              <option [ngValue]="0" disabled>Selecciona una sala</option>
-              @for (sala of salas; track sala.id_sala) {
-                <option [ngValue]="sala.id_sala">
-                  Sala {{ sala.numero }} · {{ sala.capacidad }} butacas
-                </option>
-              }
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="fecha">Fecha</label>
-            <input id="fecha" name="fecha" type="date" [(ngModel)]="formulario.fecha" required />
-          </div>
-
-          <div class="form-group">
-            <label for="horaInicio">Hora de inicio</label>
-            <input
-              id="horaInicio"
-              name="horaInicio"
-              type="time"
-              [(ngModel)]="formulario.hora_inicio"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="horaFin">Hora de finalizacion</label>
-            <input
-              id="horaFin"
-              name="horaFin"
-              type="time"
-              [(ngModel)]="formulario.hora_fin"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="modalidad">Modalidad</label>
-            <select id="modalidad" name="modalidad" [(ngModel)]="formulario.modalidad" required>
-              <option value="2D">2D</option>
-              <option value="3D">3D</option>
-              <option value="4D">4D</option>
-              <option value="5D">5D</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="idioma">Idioma</label>
-            <select id="idioma" name="idioma" [(ngModel)]="formulario.idioma" required>
-              <option value="español">Español</option>
-              <option value="subtitulado">Subtitulado</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="precioBase">Precio base</label>
-            <input
-              id="precioBase"
-              name="precioBase"
-              type="number"
-              min="0"
-              step="0.01"
-              [(ngModel)]="formulario.precio_base"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="precioPreventa">Precio de preventa (opcional)</label>
-            <input
-              id="precioPreventa"
-              name="precioPreventa"
-              type="number"
-              min="0"
-              step="0.01"
-              [(ngModel)]="formulario.precio_preventa"
-              placeholder="Dejar vacio si no corresponde"
-            />
-          </div>
-
-          <div class="form-group checkbox-group">
-            <label for="activa">
-              <input id="activa" name="activa" type="checkbox" [(ngModel)]="formulario.activa" />
-              Funcion activa
-            </label>
-          </div>
-        </div>
-
-        @if (peliculas.length === 0) {
-          <p class="help-text">Primero debes registrar al menos una pelicula activa.</p>
-        }
-
-        @if (salas.length === 0) {
-          <p class="help-text">Primero debes crear al menos una sala.</p>
-        }
-
-        <div class="form-actions">
-          <button
-            type="submit"
-            class="primary-button"
-            [disabled]="guardando || peliculas.length === 0 || salas.length === 0"
-          >
-            {{ guardando ? 'Guardando...' : 'Guardar funcion' }}
-          </button>
-
-          <button type="button" class="secondary-button" (click)="cancelarFormulario()">
-            Cancelar
-          </button>
-        </div>
-      </form>
-    </section>
+    </form>
+  </section>
   }
 
   <section class="panel">
@@ -168,78 +148,70 @@
     </div>
 
     @if (cargando) {
-      <p class="empty-message">Cargando funciones...</p>
+    <p class="empty-message">Cargando funciones...</p>
     } @else if (funciones.length === 0) {
-      <p class="empty-message">Todavia no hay funciones registradas.</p>
+    <p class="empty-message">Todavia no hay funciones registradas.</p>
     } @else {
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Pelicula</th>
-              <th>Sala</th>
-              <th>Fecha</th>
-              <th>Horario</th>
-              <th>Modalidad</th>
-              <th>Idioma</th>
-              <th>Precio</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Pelicula</th>
+            <th>Sala</th>
+            <th>Fecha</th>
+            <th>Horario</th>
+            <th>Modalidad</th>
+            <th>Idioma</th>
+            <th>Precio</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
 
-          <tbody>
-            @for (funcion of funciones; track funcion.id_funcion) {
-              <tr>
-                <td>{{ nombrePelicula(funcion.id_pelicula) }}</td>
-                <td>{{ nombreSala(funcion.id_sala) }}</td>
-                <td>{{ funcion.fecha }}</td>
-                <td>
-                  {{ funcion.hora_inicio.slice(0, 5) }} -
-                  {{ funcion.hora_fin.slice(0, 5) }}
-                </td>
-                <td>{{ funcion.modalidad }}</td>
-                <td>{{ funcion.idioma }}</td>
-                <td>
-                  {{ funcion.precio_base | currency: 'ARS' : 'symbol' : '1.2-2' }}
-                  @if (funcion.precio_preventa !== null) {
-                    <small class="preventa-price">
-                      Preventa:
-                      {{ funcion.precio_preventa | currency: 'ARS' : 'symbol' : '1.2-2' }}
-                    </small>
-                  }
-                </td>
-                <td>
-                  <span
-                    class="status"
-                    [class.status-active]="funcion.activa"
-                    [class.status-inactive]="!funcion.activa"
-                  >
-                    {{ funcion.activa ? 'Activa' : 'Desactivada' }}
-                  </span>
-                </td>
-                <td>
-                  <div class="row-actions">
-                    <button type="button" class="edit-button" (click)="editarFuncion(funcion)">
-                      Editar
-                    </button>
+        <tbody>
+          @for (funcion of funciones; track funcion.id_funcion) {
+          <tr>
+            <td>{{ nombrePelicula(funcion.id_pelicula) }}</td>
+            <td>{{ nombreSala(funcion.id_sala) }}</td>
+            <td>{{ funcion.fecha }}</td>
+            <td>
+              {{ funcion.hora_inicio.slice(0, 5) }} -
+              {{ funcion.hora_fin.slice(0, 5) }}
+            </td>
+            <td>{{ funcion.modalidad }}</td>
+            <td>{{ funcion.idioma }}</td>
+            <td>
+              {{ funcion.precio_base | currency: 'ARS' : 'symbol' : '1.2-2' }}
+              @if (funcion.precio_preventa !== null) {
+              <small class="preventa-price">
+                Preventa:
+                {{ funcion.precio_preventa | currency: 'ARS' : 'symbol' : '1.2-2' }}
+              </small>
+              }
+            </td>
+            <td>
+              <span class="status" [class.status-active]="funcion.activa" [class.status-inactive]="!funcion.activa">
+                {{ funcion.activa ? 'Activa' : 'Desactivada' }}
+              </span>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="edit-button" (click)="editarFuncion(funcion)">
+                  Editar
+                </button>
 
-                    @if (funcion.activa) {
-                      <button
-                        type="button"
-                        class="deactivate-button"
-                        (click)="desactivarFuncion(funcion)"
-                      >
-                        Desactivar
-                      </button>
-                    }
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+                @if (funcion.activa) {
+                <button type="button" class="deactivate-button" (click)="desactivarFuncion(funcion)">
+                  Desactivar
+                </button>
+                }
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
     }
   </section>
 </main>

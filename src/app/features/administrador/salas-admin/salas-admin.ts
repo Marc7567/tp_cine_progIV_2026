@@ -29,6 +29,12 @@ export class SalasAdmin implements OnInit {
     error = '';
     mensaje = '';
 
+    editandoSala = false;
+    guardandoSala = false;
+
+    numeroEdicion = 1;
+    nombreEdicion = '';
+
     ngOnInit(): void {
         void this.cargarSalas();
     }
@@ -145,6 +151,12 @@ export class SalasAdmin implements OnInit {
         this.error = '';
         this.mensaje = '';
 
+        // comprobamos si la sala está desactivada antes de permitir cambios en las butacas
+        if (this.salaSeleccionada && !this.salaSeleccionada.activa) {
+            this.error = 'No podes modificar las butacas de una sala desactivada.';
+            return;
+        }
+
         const precioAnterior = Number(butaca.precio_extra) || 0;
         const precioNuevo = tipo === 'normal' ? 0 : precioAnterior;
 
@@ -175,6 +187,11 @@ export class SalasAdmin implements OnInit {
         this.mensaje = '';
 
         const precio = Number(valor);
+
+        if (this.salaSeleccionada && !this.salaSeleccionada.activa) {
+            this.error = 'No podes modificar las butacas de una sala desactivada.';
+            return;
+        }
 
         if (!Number.isFinite(precio) || precio < 0) {
             this.error = 'El precio adicional debe ser un numero igual o mayor que cero.';
@@ -214,5 +231,94 @@ export class SalasAdmin implements OnInit {
         return error instanceof Error
             ? error.message
             : 'Ocurrio un error inesperado.';
+    }
+
+
+    editarSala(sala: Sala): void {
+        this.salaSeleccionada = sala;
+        this.numeroEdicion = sala.numero;
+        this.nombreEdicion = sala.nombre ?? '';
+        this.editandoSala = true;
+        this.error = '';
+        this.mensaje = '';
+    }
+
+    cancelarEdicionSala(): void {
+        this.editandoSala = false;
+        this.error = '';
+    }
+
+    async guardarEdicionSala(): Promise<void> {
+        this.error = '';
+        this.mensaje = '';
+
+        if (!this.salaSeleccionada) {
+            this.error = 'Selecciona una sala para editar.';
+            return;
+        }
+
+        if (
+            !Number.isInteger(Number(this.numeroEdicion)) ||
+            Number(this.numeroEdicion) <= 0
+        ) {
+            this.error = 'El numero de sala debe ser un entero mayor que cero.';
+            return;
+        }
+
+        this.guardandoSala = true;
+
+        try {
+            const idSala = this.salaSeleccionada.id_sala;
+
+            await this.salasService.actualizarSala(
+                idSala,
+                Number(this.numeroEdicion),
+                this.nombreEdicion
+            );
+
+            this.mensaje = 'La sala se actualizo correctamente.';
+            this.editandoSala = false;
+
+            await this.cargarSalas();
+
+            const salaActualizada = this.salas.find(
+                sala => sala.id_sala === idSala
+            );
+
+            if (salaActualizada) {
+                await this.seleccionarSala(salaActualizada);
+            }
+        } catch (error: unknown) {
+            this.error = this.obtenerMensajeError(error);
+        } finally {
+            this.guardandoSala = false;
+        }
+    }
+
+    async cambiarEstadoSala(sala: Sala): Promise<void> {
+        this.error = '';
+        this.mensaje = '';
+
+        if (this.guardandoSala) {
+            return;
+        }
+
+        this.guardandoSala = true;
+
+        try {
+            const nuevoEstado = !sala.activa;
+
+            await this.salasService.cambiarEstadoSala(sala.id_sala, nuevoEstado);
+
+            this.mensaje = nuevoEstado
+                ? `La sala ${sala.numero} se activo correctamente.`
+                : `La sala ${sala.numero} se desactivo correctamente.`;
+
+            await this.cargarSalas();
+        } catch (error: unknown) {
+            this.error = this.obtenerMensajeError(error);
+        } finally {
+            this.guardandoSala = false;
+        }
     }
 }

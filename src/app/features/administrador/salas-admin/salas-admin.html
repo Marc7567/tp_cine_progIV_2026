@@ -5,19 +5,21 @@
             <p>Gestiona las salas y la distribucion de sus butacas.</p>
         </div>
 
-        <button type="button" class="secondary-button" (click)="cargarSalas()">Actualizar salas</button>
+        <button type="button" class="secondary-button" (click)="cargarSalas()" [disabled]="cargando">
+            Actualizar salas
+        </button>
     </header>
 
     @if (error) {
-        <div class="message error-message" role="alert">
-            {{ error }}
-        </div>
+    <div class="message error-message" role="alert">
+        {{ error }}
+    </div>
     }
 
     @if (mensaje) {
-        <div class="message success-message" role="status">
-            {{ mensaje }}
-        </div>
+    <div class="message success-message" role="status">
+        {{ mensaje }}
+    </div>
     }
 
     <section class="panel">
@@ -50,6 +52,56 @@
         </form>
     </section>
 
+    @if (editandoSala && salaSeleccionada) {
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <h2>Editar sala {{ salaSeleccionada.numero }}</h2>
+                <p>Modifica el numero o el nombre de la sala.</p>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="cancelarEdicionSala()">
+                Cancelar
+            </button>
+        </div>
+
+        <form (ngSubmit)="guardarEdicionSala()">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="numeroEdicion">Numero de sala</label>
+                    <input id="numeroEdicion" name="numeroEdicion" type="number" min="1" step="1"
+                        [(ngModel)]="numeroEdicion" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="nombreEdicion">Nombre (opcional)</label>
+                    <input id="nombreEdicion" name="nombreEdicion" type="text" maxlength="80"
+                        [(ngModel)]="nombreEdicion" placeholder="Ej.: Sala VIP" />
+                </div>
+
+                <div class="form-group">
+                    <label for="capacidadEdicion">Capacidad</label>
+                    <input id="capacidadEdicion" name="capacidadEdicion" type="number"
+                        [value]="salaSeleccionada.capacidad" disabled />
+                    <small>
+                        La capacidad no se puede modificar desde esta pantalla.
+                    </small>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="primary-button" [disabled]="guardandoSala">
+                    {{ guardandoSala ? 'Guardando...' : 'Guardar cambios' }}
+                </button>
+
+                <button type="button" class="secondary-button" (click)="cancelarEdicionSala()">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    </section>
+    }
+
     <section class="panel">
         <div class="section-heading">
             <div>
@@ -65,15 +117,39 @@
         } @else {
         <div class="salas-grid">
             @for (sala of salas; track sala.id_sala) {
-            <button type="button" class="sala-card" [class.selected]="salaSeleccionada?.id_sala === sala.id_sala"
-                (click)="seleccionarSala(sala)">
-                <span class="sala-number">Sala {{ sala.numero }}</span>
-                <strong>{{ sala.nombre || 'Sin nombre' }}</strong>
-                <span>{{ sala.capacidad }} butacas</span>
-                <span class="select-label">
-                    {{ salaSeleccionada?.id_sala === sala.id_sala ? 'Seleccionada' : 'Ver butacas' }}
-                </span>
-            </button>
+            <article class="sala-card" [class.selected]="salaSeleccionada?.id_sala === sala.id_sala"
+                [class.sala-inactiva]="!sala.activa">
+                <button type="button" class="sala-card-select" (click)="seleccionarSala(sala)">
+                    <span class="sala-number">
+                        Sala {{ sala.numero }}
+                    </span>
+
+                    <strong>{{ sala.nombre || 'Sin nombre' }}</strong>
+
+                    <span>{{ sala.capacidad }} butacas</span>
+
+                    <span class="status" [class.status-active]="sala.activa" [class.status-inactive]="!sala.activa">
+                        {{ sala.activa ? 'Activa' : 'Desactivada' }}
+                    </span>
+
+                    <span class="select-label">
+                        {{ salaSeleccionada?.id_sala === sala.id_sala
+                        ? 'Seleccionada'
+                        : 'Ver butacas' }}
+                    </span>
+                </button>
+
+                <div class="room-actions">
+                    <button type="button" class="secondary-button" (click)="editarSala(sala)">
+                        Editar
+                    </button>
+
+                    <button type="button" [class.danger-button]="sala.activa" [class.primary-button]="!sala.activa"
+                        (click)="cambiarEstadoSala(sala)" [disabled]="guardandoSala">
+                        {{ sala.activa ? 'Desactivar' : 'Activar' }}
+                    </button>
+                </div>
+            </article>
             }
         </div>
         }
@@ -84,19 +160,37 @@
         <div class="section-heading">
             <div>
                 <h2>Butacas de la sala {{ salaSeleccionada.numero }}</h2>
-                <p>{{ salaSeleccionada.nombre || 'Sin nombre' }} · {{ butacas.length }} butacas</p>
+                <p>
+                    {{ salaSeleccionada.nombre || 'Sin nombre' }}
+                    · {{ butacas.length }} butacas
+                </p>
+                <p>
+                    Estado:
+                    <strong>
+                        {{ salaSeleccionada.activa ? 'Activa' : 'Desactivada' }}
+                    </strong>
+                </p>
             </div>
         </div>
+
+        @if (!salaSeleccionada.activa) {
+        <p class="help-text">
+            Esta sala esta desactivada y no debe utilizarse para crear
+            nuevas funciones.
+        </p>
+        }
 
         <div class="stats-grid">
             <div class="stat-card">
                 <span>Normales</span>
                 <strong>{{ contarButacas('normal') }}</strong>
             </div>
+
             <div class="stat-card">
                 <span>Accesibles</span>
                 <strong>{{ contarButacas('accesible') }}</strong>
             </div>
+
             <div class="stat-card">
                 <span>VIP</span>
                 <strong>{{ contarButacas('vip') }}</strong>
@@ -116,7 +210,9 @@
         @if (cargando) {
         <p class="empty-message">Cargando butacas...</p>
         } @else if (butacasFiltradas.length === 0) {
-        <p class="empty-message">No hay butacas para mostrar con este filtro.</p>
+        <p class="empty-message">
+            No hay butacas para mostrar con este filtro.
+        </p>
         } @else {
         <div class="table-wrapper">
             <table>
@@ -129,29 +225,37 @@
                         <th>Precio adicional</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     @for (butaca of butacasFiltradas; track butaca.id_butaca) {
                     <tr>
                         <td>
-                            <strong>{{ butaca.fila }}{{ butaca.columna }}</strong>
+                            <strong>
+                                {{ butaca.fila }}{{ butaca.columna }}
+                            </strong>
                         </td>
+
                         <td>{{ butaca.fila }}</td>
                         <td>{{ butaca.columna }}</td>
+
                         <td>
                             <select [ngModel]="butaca.tipo" [ngModelOptions]="{ standalone: true }"
-                                (ngModelChange)="cambiarTipoButaca(butaca, $event)" aria-label="Tipo de butaca">
+                                (ngModelChange)="cambiarTipoButaca(butaca, $event)"
+                                [disabled]="!salaSeleccionada.activa" aria-label="Tipo de butaca">
                                 <option value="normal">Normal</option>
                                 <option value="accesible">Accesible</option>
                                 <option value="vip">VIP</option>
                             </select>
                         </td>
+
                         <td>
                             <div class="price-input">
                                 <span>$</span>
                                 <input type="number" min="0" step="0.01" [ngModel]="butaca.precio_extra"
                                     [ngModelOptions]="{ standalone: true }"
                                     (ngModelChange)="cambiarPrecioExtra(butaca, $event)"
-                                    [disabled]="butaca.tipo === 'normal'" aria-label="Precio adicional" />
+                                    [disabled]="!salaSeleccionada.activa || butaca.tipo === 'normal'"
+                                    aria-label="Precio adicional" />
                             </div>
                         </td>
                     </tr>
@@ -162,8 +266,8 @@
         }
 
         <p class="help-text">
-            Las butacas que ya tienen entradas asociadas no pueden modificarse. Las butacas normales no
-            tienen precio adicional.
+            Las butacas que ya tienen entradas asociadas no pueden
+            modificarse. Las butacas normales no tienen precio adicional.
         </p>
     </section>
     }

@@ -196,4 +196,25 @@ export class FuncionesAdmin implements OnInit {
       ? error.message
       : 'Ocurrio un error inesperado.';
   }
+
+  get salasDisponibles(): SalaFuncionAdmin[] {
+    const disponibles = this.salas.filter(sala => sala.activa);
+
+    // Al editar, conservar la sala actual aunque haya sido desactivada.
+    if (this.idFuncionEditando !== null) {
+      const idSalaActual = this.formulario.id_sala;
+
+      const salaActual = this.salas.find(
+        sala => sala.id_sala === idSalaActual
+      );
+
+      if (salaActual && !salaActual.activa) {
+        return [...disponibles, salaActual].sort(
+          (a, b) => a.numero - b.numero
+        );
+      }
+    }
+
+    return disponibles;
+  }
 }
