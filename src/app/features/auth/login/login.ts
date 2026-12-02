@@ -17,17 +17,18 @@ export class Login {
 
   loginForm = this.fb.group({
     email: ['', [
-      Validators.required, 
+      Validators.required,
       Validators.email]
     ],
     password: ['', [
-      Validators.required, 
-      Validators.minLength(6), 
+      Validators.required,
+      Validators.minLength(6),
       Validators.pattern(/^[0-9]+$/)]],
   });
 
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
+
 
   async onSubmit(): Promise<void> {
     if (this.loginForm.invalid) {
@@ -46,23 +47,30 @@ export class Login {
       if (error) {
         throw error;
       }
-      
-      // obtenemos los datos del usuario
+
+      // Obtenemos los datos del usuario autenticado.
       const usuario = this.authService.currentUserData();
 
-      // vemos si usuario es cliente, empleado
-      if (usuario?.rol === 'empleado') {
-        // si es empleado
+      // Redirigimos segun el rol.
+      if (usuario?.rol === 'administrador') {
+        // si es administrador, redirigimos a la pagina de administracion.
+        await this.router.navigate(['/admin']);
+
+      } else if (usuario?.rol === 'empleado') {
+        // si es empleado, redirigimos a la pagina de empleado.
         await this.router.navigate(['/empleado']);
       } else {
-        // si es cliente
+        // si es usuario normal, redirigimos a la pagina de inicio.
         await this.router.navigate(['/home']);
       }
-    } catch (error: any) {
-      this.errorMessage.set(error.message || 'Error al iniciar sesión.');
-      
+    } catch (error: unknown) {
+      this.errorMessage.set(
+        error instanceof Error 
+        ? error.message : 'Error al iniciar sesion.'
+      );
     } finally {
       this.isLoading.set(false);
     }
   }
+
 }

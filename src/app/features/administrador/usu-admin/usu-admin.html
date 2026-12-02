@@ -6,19 +6,9 @@
         Gestiona las funciones administrativas del cine desde un solo lugar.
       </p>
     </div>
-
-    <button
-      class="logout-button"
-      type="button"
-      (click)="cerrarSesion()"
-    >
-      Cerrar sesion
-    </button>
   </header>
 
   <section class="welcome-card">
-    <div class="welcome-icon">👋</div>
-
     <div>
       <h2>
         Bienvenido {{ usuario()?.nombre || 'administrador' }}

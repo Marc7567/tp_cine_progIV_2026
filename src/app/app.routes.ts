@@ -80,6 +80,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/administrador/peliculas-admin/peliculas-admin').then(c => c.PeliculasAdmin)
   },
   {
+    path: 'admin/peliculas/agregar',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/pelis-form/pelis-form').then(c => c.PelisForm)
+  },
+  {
+    path: 'admin/peliculas/editar/:id',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/pelis-form/pelis-form').then(c => c.PelisForm)
+  },
+  {
     path: 'admin/salas',
     canActivate: [authAdminGuard],
     loadComponent: () => import('./features/administrador/salas-admin/salas-admin.js').then(c => c.SalasAdmin)

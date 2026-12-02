@@ -277,3 +277,32 @@ th {
     color: #718096;
     text-align: center;
 }
+
+
+.module-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.module-actions button {
+  padding: 11px 16px;
+  color: #fff;
+  background: #5260ff;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.module-actions button:hover {
+  background: #414ee5;
+}
+
+.module-actions button:focus-visible {
+  outline: 2px solid #5260ff;
+  outline-offset: 3px;
+}

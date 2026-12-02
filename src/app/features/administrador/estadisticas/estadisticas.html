@@ -1,62 +1,204 @@
-<main class="estadisticas">
-    <header class="encabezado">
-        <h1>Estadisticas</h1>
-        <p>Consulta la actividad comercial del cine.</p>
+<main class="estadisticas-page">
+    <header class="page-header">
+        <div>
+            <h1>Estadisticas</h1>
+            <p>Consulta las ventas y las peliculas mas vistas.</p>
+        </div>
+
+        <div class="export-buttons">
+            <button type="button" class="button button-pdf" (click)="exportarPDF()">
+                Exportar PDF
+            </button>
+
+            <button type="button" class="button button-excel" (click)="exportarExcel()">
+                Exportar Excel
+            </button>
+        </div>
     </header>
 
-    <section class="filtro">
-        <label for="fecha">Fecha de consulta</label>
+    <!-- ESTADISTICAS DIARIAS -->
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <h2>Estadisticas de ventas</h2>
+                <p>Facturacion, compras, entradas y productos vendidos.</p>
+            </div>
+        </div>
 
-        <div class="filtro-contenido">
-            <input id="fecha" type="date" [(ngModel)]="fecha" [max]="obtenerFechaActual()" />
+        <form class="filter-form" (ngSubmit)="cargarEstadisticas()">
+            <div class="field">
+                <label for="fechaEstadisticas">Dia a consultar</label>
+                <input id="fechaEstadisticas" type="date" name="fechaEstadisticas" [(ngModel)]="fecha"
+                    [max]="obtenerFechaActual()" required />
+            </div>
 
-            <button type="button" (click)="cargarEstadisticas()" [disabled]="cargando">
-                {{ cargando ? 'Cargando...' : 'Consultar' }}
+            <button type="submit" class="button button-primary" [disabled]="cargando">
+                {{ cargando ? 'Cargando...' : 'Consultar dia' }}
             </button>
+        </form>
+
+        <p class="error-message" *ngIf="error">{{ error }}</p>
+
+        <div class="loading-message" *ngIf="cargando">
+            Cargando estadisticas diarias...
+        </div>
+
+        <div class="stats-grid" *ngIf="!cargando && !error">
+            <article class="stat-card">
+                <span class="stat-label">Facturacion diaria</span>
+                <strong class="stat-value">
+                    {{ facturacionDiaria | currency:'ARS':'symbol':'1.0-2' }}
+                </strong>
+                <span class="stat-description">{{ fecha }}</span>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-label">Compras confirmadas</span>
+                <strong class="stat-value">{{ comprasDiarias }}</strong>
+                <span class="stat-description">Compras del dia seleccionado</span>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-label">Entradas vendidas</span>
+                <strong class="stat-value">{{ entradasVendidas }}</strong>
+                <span class="stat-description">Entradas de las compras del dia</span>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-label">Producto mas vendido</span>
+                <strong class="stat-value product-name">
+                    {{ productoMasVendido?.nombre ?? 'Sin ventas' }}
+                </strong>
+                <span class="stat-description">
+                    Unidades vendidas: {{ productoMasVendido?.cantidad ?? 0 }}
+                </span>
+            </article>
         </div>
     </section>
 
-    @if (error) {
-    <p class="mensaje error">{{ error }}</p>
-    }
-
-    @if (cargando) {
-    <p class="mensaje">Cargando estadisticas...</p>
-    } @else {
-    <section class="tarjetas">
-        <article class="tarjeta">
-            <span class="etiqueta">Facturacion del dia</span>
-            <strong>{{ facturacionDiaria | currency:'ARS':'symbol':'1.2-2' }}</strong>
-        </article>
-
-        <article class="tarjeta">
-            <span class="etiqueta">Compras confirmadas</span>
-            <strong>{{ comprasDiarias }}</strong>
-        </article>
-
-        <article class="tarjeta">
-            <span class="etiqueta">Entradas vendidas</span>
-            <strong>{{ entradasVendidas }}</strong>
-        </article>
-    </section>
-
-    <section class="seccion-producto">
-        <h2>Producto de Candy Bar mas vendido</h2>
-
-        @if (productoMasVendido) {
-        <article class="producto">
+    <!-- RANKING SEMANAL -->
+    <section class="panel">
+        <div class="section-heading">
             <div>
-                <h3>{{ productoMasVendido.nombre }}</h3>
-                <p>Unidades vendidas</p>
+                <h2>Peliculas mas vistas por semana</h2>
+                <p>
+                    Se cuentan todas las visitas, incluidas las repetidas y las anonimas.
+                </p>
+            </div>
+        </div>
+
+        <form class="filter-form" (ngSubmit)="cargarRankingSemanal()">
+            <div class="field">
+                <label for="fechaSemana">Selecciona un dia de la semana</label>
+                <input id="fechaSemana" type="date" name="fechaSemana" [(ngModel)]="fechaSemana"
+                    [max]="obtenerFechaActual()" required />
             </div>
 
-            <strong>{{ productoMasVendido.cantidad }}</strong>
-        </article>
-        } @else {
-        <p class="mensaje">
-            No hay productos vendidos en las compras confirmadas.
+            <button type="submit" class="button button-primary" [disabled]="cargandoSemanal">
+                {{ cargandoSemanal ? 'Cargando...' : 'Consultar semana' }}
+            </button>
+        </form>
+
+        <p class="period-label" *ngIf="periodoSemanal">
+            Periodo: {{ periodoSemanal }}
         </p>
-        }
+
+        <p class="error-message" *ngIf="errorSemanal">{{ errorSemanal }}</p>
+
+        <div class="loading-message" *ngIf="cargandoSemanal">
+            Cargando ranking semanal...
+        </div>
+
+        <div class="table-container" *ngIf="!cargandoSemanal && !errorSemanal">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="position-column">Puesto</th>
+                        <th>Pelicula</th>
+                        <th class="number-column">Visitas</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr *ngFor="let pelicula of rankingSemanal; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td class="movie-cell">
+                            <img *ngIf="pelicula.imagen" class="movie-poster" [src]="pelicula.imagen"
+                                [alt]="pelicula.titulo" loading="lazy" />
+                            <span>{{ pelicula.titulo }}</span>
+                        </td>
+                        <td class="number-cell">{{ pelicula.visitas }}</td>
+                    </tr>
+
+                    <tr *ngIf="rankingSemanal.length === 0">
+                        <td colspan="3" class="empty-cell">
+                            No hay visitas registradas durante esta semana.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </section>
-    }
+
+    <!-- RANKING MENSUAL -->
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <h2>Peliculas mas vistas por mes</h2>
+                <p>Compara las visitas acumuladas durante un mes.</p>
+            </div>
+        </div>
+
+        <form class="filter-form" (ngSubmit)="cargarRankingMensual()">
+            <div class="field">
+                <label for="mesEstadisticas">Mes a consultar</label>
+                <input id="mesEstadisticas" type="month" name="mesEstadisticas" [(ngModel)]="mesSeleccionado"
+                    [max]="obtenerMesActual()" required />
+            </div>
+
+            <button type="submit" class="button button-primary" [disabled]="cargandoMensual">
+                {{ cargandoMensual ? 'Cargando...' : 'Consultar mes' }}
+            </button>
+        </form>
+
+        <p class="period-label" *ngIf="periodoMensual">
+            Periodo: {{ periodoMensual }}
+        </p>
+
+        <p class="error-message" *ngIf="errorMensual">{{ errorMensual }}</p>
+
+        <div class="loading-message" *ngIf="cargandoMensual">
+            Cargando ranking mensual...
+        </div>
+
+        <div class="table-container" *ngIf="!cargandoMensual && !errorMensual">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="position-column">Puesto</th>
+                        <th>Pelicula</th>
+                        <th class="number-column">Visitas</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr *ngFor="let pelicula of rankingMensual; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td class="movie-cell">
+                            <img *ngIf="pelicula.imagen" class="movie-poster" [src]="pelicula.imagen"
+                                [alt]="pelicula.titulo" loading="lazy" />
+                            <span>{{ pelicula.titulo }}</span>
+                        </td>
+                        <td class="number-cell">{{ pelicula.visitas }}</td>
+                    </tr>
+
+                    <tr *ngIf="rankingMensual.length === 0">
+                        <td colspan="3" class="empty-cell">
+                            No hay visitas registradas durante este mes.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </main>
