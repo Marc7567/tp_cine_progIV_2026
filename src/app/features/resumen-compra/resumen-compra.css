@@ -108,3 +108,9 @@
   font-size: 1.4rem;
   border-top: 2px solid #ddd;
 }
+.cupon-panel { margin-top: 1.25rem; padding: 1rem; border: 1px solid #dedede; border-radius: 10px; }
+.cupon-input { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cupon-input input { flex: 1 1 220px; min-width: 0; padding: .65rem; border: 1px solid #bbb; border-radius: 6px; }
+.mensaje-cupon { margin-bottom: 0; color: #365d35; }
+.butacas-resumen { margin: 1rem 0; }
+.boton.secundario { background: #666; }

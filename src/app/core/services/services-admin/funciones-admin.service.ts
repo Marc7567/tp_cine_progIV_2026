@@ -79,25 +79,24 @@ export class FuncionesAdminService {
     async crearFuncion(datos: DatosFuncionAdmin): Promise<void> {
         this.validarDatos(datos);
 
-        await this.validarSalaActiva(datos.id_sala);
-
-        const { error } = await this.supabase
-            .from('funciones')
-            .insert({
-                id_pelicula: datos.id_pelicula,
-                id_sala: datos.id_sala,
-                fecha: datos.fecha,
-                hora_inicio: datos.hora_inicio,
-                hora_fin: datos.hora_fin,
-                modalidad: datos.modalidad,
-                idioma: datos.idioma,
-                precio_base: datos.precio_base,
-                precio_preventa: datos.precio_preventa,
-                activa: datos.activa
-            });
+        const { data, error } = await this.supabase.rpc('crear_funcion_disponible', {
+            p_id_pelicula: datos.id_pelicula,
+            p_fecha: datos.fecha,
+            p_hora_inicio: datos.hora_inicio,
+            p_hora_fin: datos.hora_fin,
+            p_modalidad: datos.modalidad,
+            p_idioma: datos.idioma,
+            p_precio_base: datos.precio_base,
+            p_precio_preventa: datos.precio_preventa,
+            p_activa: datos.activa,
+            p_id_sala_preferida: Number(datos.id_sala) > 0 ? Number(datos.id_sala) : null,
+        });
 
         if (error) {
             throw new Error('No se pudo crear la funcion: ' + error.message);
+        }
+        if (data === null || data === undefined) {
+            throw new Error('La base de datos no devolvio el identificador de la funcion creada.');
         }
     }
 
@@ -106,22 +105,26 @@ export class FuncionesAdminService {
         datos: DatosFuncionAdmin
     ): Promise<void> {
         this.validarDatos(datos);
-        const { data: funcionActual, error: errorFuncion } = await this.supabase
-            .from('funciones')
-            .select('id_sala')
-            .eq('id_funcion', idFuncion)
-            .maybeSingle();
 
-        if (errorFuncion) {
-            throw new Error('No se pudo comprobar la funcion actual: ' + errorFuncion.message);
+        const { data, error } = await this.supabase.rpc('actualizar_funcion_disponible', {
+            p_id_funcion: idFuncion,
+            p_id_pelicula: datos.id_pelicula,
+            p_fecha: datos.fecha,
+            p_hora_inicio: datos.hora_inicio,
+            p_hora_fin: datos.hora_fin,
+            p_modalidad: datos.modalidad,
+            p_idioma: datos.idioma,
+            p_precio_base: datos.precio_base,
+            p_precio_preventa: datos.precio_preventa,
+            p_activa: datos.activa,
+            p_id_sala_preferida: Number(datos.id_sala) > 0 ? Number(datos.id_sala) : null,
+        });
+
+        if (error) {
+            throw new Error('No se pudo actualizar la funcion: ' + error.message);
         }
-
-        if (!funcionActual) {
-            throw new Error('No se encontro la funcion que intentas actualizar.');
-        }
-
-        if (Number(funcionActual.id_sala) !== Number(datos.id_sala)) {
-            await this.validarSalaActiva(datos.id_sala);
+        if (data === null || data === undefined) {
+            throw new Error('La base de datos no devolvio la sala asignada a la funcion actualizada.');
         }
     }
 
@@ -157,8 +160,8 @@ export class FuncionesAdminService {
             throw new Error('Selecciona una pelicula valida.');
         }
 
-        if (!Number.isInteger(Number(datos.id_sala)) || datos.id_sala <= 0) {
-            throw new Error('Selecciona una sala valida.');
+        if (!Number.isInteger(Number(datos.id_sala)) || datos.id_sala < 0) {
+            throw new Error('La sala seleccionada no es valida.');
         }
 
         if (!datos.fecha) {

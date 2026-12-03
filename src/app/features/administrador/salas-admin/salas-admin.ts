@@ -1,17 +1,25 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ButacaAdmin, Sala, SalasAdminService } from '../../../core/services/services-admin/salas-admin.service';
+import {
+    ButacaAdmin,
+    Sala,
+    SalasAdminService,
+} from '../../../core/services/services-admin/salas-admin.service.js';
+import { AuthService } from '../../../core/services/auth.service.js';
+import { ActividadService } from '../../../core/services/services-admin/actividad.service.js';
 
 @Component({
     selector: 'app-salas-admin',
     standalone: true,
     imports: [CommonModule, FormsModule],
     templateUrl: './salas-admin.html',
-    styleUrl: './salas-admin.css'
+    styleUrl: './salas-admin.css',
 })
 export class SalasAdmin implements OnInit {
     private readonly salasService = inject(SalasAdminService);
+    readonly authService = inject(AuthService);
+    private readonly actividadService = inject(ActividadService);
 
     salas: Sala[] = [];
     butacas: ButacaAdmin[] = [];
@@ -20,7 +28,10 @@ export class SalasAdmin implements OnInit {
 
     numero = 1;
     nombre = '';
-    capacidad = 100;
+    capacidad = 532;
+    precioVipActual = 1500;
+    precioVipNuevo = 1500;
+    guardandoPrecioVip = false;
 
     filtroTipo: 'todas' | 'normal' | 'accesible' | 'vip' = 'todas';
 
@@ -37,6 +48,49 @@ export class SalasAdmin implements OnInit {
 
     ngOnInit(): void {
         void this.cargarSalas();
+        if (this.authService.currentUserData()?.rol === 'administrador') void this.cargarPrecioVip();
+    }
+
+    private async cargarPrecioVip(): Promise<void> {
+        try {
+            this.precioVipActual = await this.salasService.obtenerPrecioVip();
+            this.precioVipNuevo = this.precioVipActual;
+
+        } catch (error: unknown) {
+            this.error = this.obtenerMensajeError(error);
+        }
+    }
+
+    async guardarPrecioVip(): Promise<void> {
+        if (this.guardandoPrecioVip) return;
+
+        const precio = Number(this.precioVipNuevo);
+
+        if (!Number.isFinite(precio) || precio < 0) {
+            this.error = 'El precio VIP debe ser un numero valido igual o mayor que cero.';
+            return;
+        }
+
+        this.guardandoPrecioVip = true;
+        this.error = '';
+        this.mensaje = '';
+        
+        try {
+            await this.salasService.guardarPrecioVip(precio);
+            
+            this.precioVipActual = precio;
+
+            await this.actividadService.registrar(
+                'configurar_precio_vip',
+                `Precio adicional VIP actualizado a $${precio}.`
+            );
+            this.mensaje = 'El precio adicional VIP quedo actualizado. Se aplicara a las butacas VIP de las salas nuevas.';
+
+        } catch (error: unknown) {
+            this.error = this.obtenerMensajeError(error);
+        } finally {
+            this.guardandoPrecioVip = false;
+        }
     }
 
     async cargarSalas(): Promise<void> {
@@ -48,7 +102,7 @@ export class SalasAdmin implements OnInit {
 
             if (this.salaSeleccionada) {
                 const actualizada = this.salas.find(
-                    sala => sala.id_sala === this.salaSeleccionada?.id_sala
+                    (sala) => sala.id_sala === this.salaSeleccionada?.id_sala
                 );
 
                 if (actualizada) {
@@ -75,10 +129,7 @@ export class SalasAdmin implements OnInit {
             return;
         }
 
-        if (
-            !Number.isInteger(Number(this.capacidad)) ||
-            Number(this.capacidad) <= 0
-        ) {
+        if (!Number.isInteger(Number(this.capacidad)) || Number(this.capacidad) <= 0) {
             this.error = 'La capacidad debe ser un entero mayor que cero.';
             return;
         }
@@ -89,19 +140,17 @@ export class SalasAdmin implements OnInit {
             const idSala = await this.salasService.crearSala({
                 numero: Number(this.numero),
                 nombre: this.nombre.trim(),
-                capacidad: Number(this.capacidad)
+                capacidad: Number(this.capacidad),
             });
 
             this.mensaje = `La sala ${this.numero} se creo correctamente con sus butacas.`;
-            this.numero = Math.max(1, ...this.salas.map(sala => sala.numero)) + 1;
+            this.numero = Math.max(1, ...this.salas.map((sala) => sala.numero)) + 1;
             this.nombre = '';
-            this.capacidad = 100;
+            this.capacidad = 532;
 
             await this.cargarSalas();
 
-            const salaCreada = this.salas.find(
-                sala => sala.id_sala === idSala
-            );
+            const salaCreada = this.salas.find((sala) => sala.id_sala === idSala);
 
             if (salaCreada) {
                 await this.seleccionarSala(salaCreada);
@@ -135,18 +184,16 @@ export class SalasAdmin implements OnInit {
             return this.butacas;
         }
 
-        return this.butacas.filter(
-            butaca => butaca.tipo === this.filtroTipo
-        );
+        return this.butacas.filter((butaca) => butaca.tipo === this.filtroTipo);
     }
 
     contarButacas(tipo: 'normal' | 'accesible' | 'vip'): number {
-        return this.butacas.filter(butaca => butaca.tipo === tipo).length;
+        return this.butacas.filter((butaca) => butaca.tipo === tipo).length;
     }
 
     async cambiarTipoButaca(
         butaca: ButacaAdmin,
-        tipo: 'normal' | 'accesible' | 'vip'
+        tipo: 'normal' | 'accesible' | 'vip',
     ): Promise<void> {
         this.error = '';
         this.mensaje = '';
@@ -161,16 +208,12 @@ export class SalasAdmin implements OnInit {
         const precioNuevo = tipo === 'normal' ? 0 : precioAnterior;
 
         try {
-            await this.salasService.actualizarButaca(
-                butaca,
-                tipo,
-                precioNuevo
-            );
+            await this.salasService.actualizarButaca(butaca, tipo, precioNuevo);
 
-            this.butacas = this.butacas.map(actual =>
+            this.butacas = this.butacas.map((actual) =>
                 actual.id_butaca === butaca.id_butaca
                     ? { ...actual, tipo, precio_extra: precioNuevo }
-                    : actual
+                    : actual,
             );
 
             this.mensaje = `La butaca ${butaca.fila}${butaca.columna} se actualizo correctamente.`;
@@ -179,10 +222,7 @@ export class SalasAdmin implements OnInit {
         }
     }
 
-    async cambiarPrecioExtra(
-        butaca: ButacaAdmin,
-        valor: string | number
-    ): Promise<void> {
+    async cambiarPrecioExtra(butaca: ButacaAdmin, valor: string | number): Promise<void> {
         this.error = '';
         this.mensaje = '';
 
@@ -206,16 +246,10 @@ export class SalasAdmin implements OnInit {
         }
 
         try {
-            await this.salasService.actualizarButaca(
-                butaca,
-                butaca.tipo,
-                precio
-            );
+            await this.salasService.actualizarButaca(butaca, butaca.tipo, precio);
 
-            this.butacas = this.butacas.map(actual =>
-                actual.id_butaca === butaca.id_butaca
-                    ? { ...actual, precio_extra: precio }
-                    : actual
+            this.butacas = this.butacas.map((actual) =>
+                actual.id_butaca === butaca.id_butaca ? { ...actual, precio_extra: precio } : actual,
             );
 
             this.mensaje = `El precio adicional de ${butaca.fila}${butaca.columna} se actualizo.`;
@@ -228,11 +262,8 @@ export class SalasAdmin implements OnInit {
     }
 
     private obtenerMensajeError(error: unknown): string {
-        return error instanceof Error
-            ? error.message
-            : 'Ocurrio un error inesperado.';
+        return error instanceof Error ? error.message : 'Ocurrio un error inesperado.';
     }
-
 
     editarSala(sala: Sala): void {
         this.salaSeleccionada = sala;
@@ -257,10 +288,7 @@ export class SalasAdmin implements OnInit {
             return;
         }
 
-        if (
-            !Number.isInteger(Number(this.numeroEdicion)) ||
-            Number(this.numeroEdicion) <= 0
-        ) {
+        if (!Number.isInteger(Number(this.numeroEdicion)) || Number(this.numeroEdicion) <= 0) {
             this.error = 'El numero de sala debe ser un entero mayor que cero.';
             return;
         }
@@ -273,7 +301,7 @@ export class SalasAdmin implements OnInit {
             await this.salasService.actualizarSala(
                 idSala,
                 Number(this.numeroEdicion),
-                this.nombreEdicion
+                this.nombreEdicion,
             );
 
             this.mensaje = 'La sala se actualizo correctamente.';
@@ -281,9 +309,7 @@ export class SalasAdmin implements OnInit {
 
             await this.cargarSalas();
 
-            const salaActualizada = this.salas.find(
-                sala => sala.id_sala === idSala
-            );
+            const salaActualizada = this.salas.find((sala) => sala.id_sala === idSala);
 
             if (salaActualizada) {
                 await this.seleccionarSala(salaActualizada);

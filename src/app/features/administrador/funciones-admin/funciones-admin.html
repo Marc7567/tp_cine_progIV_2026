@@ -42,8 +42,8 @@
         <div class="form-group">
           <label for="sala">Sala</label>
 
-          <select id="sala" name="sala" [(ngModel)]="formulario.id_sala" required>
-            <option [ngValue]="0" disabled>Selecciona una sala</option>
+          <select id="sala" name="sala" [(ngModel)]="formulario.id_sala">
+            <option [ngValue]="0">Asignacion automatica de sala</option>
 
             @for (sala of salasDisponibles; track sala.id_sala) {
               <option [ngValue]="sala.id_sala">
@@ -58,6 +58,7 @@
               </option>
             }
           </select>
+          <small>Si eliges asignacion automatica, el sistema seleccionara una sala que respete el intervalo minimo de 30 minutos.</small>
         </div>
 
         <div class="form-group">

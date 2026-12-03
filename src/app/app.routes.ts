@@ -9,11 +9,11 @@ export const routes: Routes = [
   },
   {
     path: 'home',
-    loadComponent: () => import('./features/home/home').then(c => c.Home),
-    children: [{
-      path: 'pelicula/:id',
-      loadComponent: () => import('./features/pelicula-detail/pelicula-detail').then(c => c.PeliculaDetail)
-    }]
+    loadComponent: () => import('./features/home/home').then(c => c.Home)
+  },
+  {
+    path: 'pelicula/:id',
+    loadComponent: () => import('./features/pelicula-detail/pelicula-detail').then(c => c.PeliculaDetail)
   },
   {
     path: 'login',
@@ -26,6 +26,16 @@ export const routes: Routes = [
   {
     path: 'proximamente',
     loadComponent: () => import('./features/proximamente/proximamente').then(c => c.Proximamente)
+  },
+  {
+    path: 'proponer-pelicula',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/propuestas-pelicula/propuestas-pelicula').then(c => c.PropuestasPelicula)
+  },
+  {
+    path: 'notificaciones',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/notificaciones/notificaciones').then(c => c.Notificaciones)
   },
   {
     path: 'perfil',
@@ -61,6 +71,7 @@ export const routes: Routes = [
     path: 'generar-pdf',
     loadComponent: () => import('./features/generar-pdf/generar-pdf').then(c => c.GenerarPdf)
   },  
+
   // Ruta solo para empleados
   {
     path: 'empleado',
@@ -119,6 +130,36 @@ export const routes: Routes = [
     path: 'admin/actividad',
     canActivate: [authAdminGuard],
     loadComponent: () => import('./features/administrador/actividad-admin/actividad-admin').then(c => c.ActividadAdmin)
+  },
+  {
+    path: 'admin/propuestas-pelicula',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/propuestas-pelicula-admin/propuestas-pelicula-admin.js').then(c => c.PropuestasPeliculaAdmin)
+  },
+  {
+    path: 'admin/permisos',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/permisos-admin/permisos-admin').then(c => c.PermisosAdmin)
+  },
+  {
+    path: 'admin/lista-espera',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/lista-espera/lista-espera').then(c => c.ListaEspera)
+  },
+  {
+    path: 'admin/cancelar-funcion',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/cancelacion-funcion/cancelacion-funcion').then(c => c.CancelacionFuncion)
+  },
+  {
+    path: 'admin/cupones',
+    canActivate: [authAdminGuard],
+    loadComponent: () => import('./features/administrador/cupones-admin/cupones-admin').then(c => c.CuponesAdmin)
+  },
+  {
+    path: 'lista-espera/:idFuncion',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/lista-espera/lista-espera').then(c => c.ListaEspera)
   },
 
   // Ruta para manejar rutas no encontradas

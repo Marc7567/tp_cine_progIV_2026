@@ -238,6 +238,33 @@
       }
     </section>
 
+    <!-- Mi lista de espera -->
+    <section class="tarjeta historial">
+      <div class="tarjeta-titulo">
+        <div><h2>Mi lista de espera</h2><p>Consulta tu posicion o una oferta temporal de butaca.</p></div>
+      </div>
+      @if (listaEspera().length > 0) {
+        <div class="lista">
+          @for (entrada of listaEspera(); track entrada.id_espera) {
+            <article class="item">
+              <div class="item-info">
+                <h3>{{ entrada.funciones?.peliculas?.titulo || 'Funcion de cine' }}</h3>
+                <p>Funcion: {{ entrada.funciones?.fecha }} {{ entrada.funciones?.hora_inicio }}</p>
+                @if (entrada.estado === 'ofrecida') {
+                  <p><strong>Tenes una butaca ofrecida hasta {{ entrada.vence_en | date:'HH:mm:ss' }}.</strong></p>
+                } @else {
+                  <p>Posicion estimada en la cola: {{ entrada.posicion }}</p>
+                }
+              </div>
+              <div class="item-datos"><button type="button" class="boton-principal" (click)="abrirListaEspera(entrada.id_funcion)">Ver lista</button></div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="vacio"><p>No estas anotado en ninguna lista de espera.</p></div>
+      }
+    </section>
+
     <!-- Mis peliculas -->
     <section class="tarjeta peliculas">
       <div class="tarjeta-titulo">

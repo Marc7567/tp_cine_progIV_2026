@@ -1,0 +1,79 @@
+<main class="feature-page">
+  <header class="feature-header">
+    <div>
+      <h1>Proponer una pelicula</h1>
+      <p>Sugerinos una pelicula que te gustaria ver en nuestro cine.</p>
+    </div>
+    <a routerLink="/home">Volver a cartelera</a>
+  </header>
+
+  @if (error()) { 
+    <p class="message error" role="alert">{{ error() }}</p> 
+  }
+
+  @if (mensaje()) { 
+    <p class="message success" role="status">{{ mensaje() }}</p> 
+  }
+
+  <section class="feature-card">
+    <h2>Nueva propuesta</h2>
+    <p class="hint">Solo podes tener una propuesta pendiente a la vez.</p>
+
+    <form (ngSubmit)="enviar()">
+      <label for="titulo-propuesta">Titulo de la pelicula</label>
+
+      <input id="titulo-propuesta" name="titulo" [ngModel]="titulo()" (ngModelChange)="titulo.set($event)"
+        maxlength="100" required />
+
+      <label for="descripcion-propuesta">Descripcion o sinopsis</label>
+
+      <textarea id="descripcion-propuesta" name="descripcion" [ngModel]="descripcion()"
+        (ngModelChange)="descripcion.set($event)" rows="4" maxlength="2000" required>
+      </textarea>
+
+      <label for="motivo-propuesta">Por que te gustaria verla</label>
+      <textarea id="motivo-propuesta" name="motivo" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" rows="3"
+        maxlength="1000" required>
+      </textarea>
+
+      <button type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Enviando...' : 'Enviar propuesta' }}
+      </button>
+    </form>
+  </section>
+
+  <section class="feature-card">
+    <h2>Mis propuestas</h2>
+    @if (cargando()) { 
+      <p>Cargando propuestas...</p> 
+    }
+    @else if (propuestas().length === 0) { 
+      <p>Todavia no enviaste propuestas.</p> 
+    }
+    @else {
+    @for (propuesta of propuestas(); track propuesta.id_propuesta) {
+    <article class="record-card">
+      <div class="record-title">
+        <h3>{{ propuesta.titulo }}</h3>
+        <span class="status" [class.pending]="propuesta.estado === 'pendiente'">
+          {{ propuesta.estado }}
+        </span>
+      </div>
+
+      <p>{{ propuesta.descripcion }}</p>
+
+      <p><strong>Motivo:</strong> {{ propuesta.motivo }}</p>
+
+      <small>Enviada: {{ propuesta.creada_en | date:'dd/MM/yyyy HH:mm' }}</small>
+
+      @if (propuesta.respuesta_admin) { 
+        <p class="response">
+          <strong>Respuesta del cine:</strong> 
+          {{ propuesta.respuesta_admin }}
+        </p> 
+      }
+    </article>
+    }
+    }
+  </section>
+</main>

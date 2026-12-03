@@ -3,17 +3,12 @@
     <p>Cargando funciones...</p>
   } @else if (funcion(); as funcionActual) {
     @if (ventaNoDisponible()) {
-      <div class="not-found">
-        <h2>Venta no disponible todavía</h2>
-        <p>Esta función todavía no está habilitada para la compra.</p>
-      </div>
+      <div class="not-found"><h2>Venta no disponible todavia</h2><p>Esta funcion todavia no esta habilitada para la compra.</p></div>
     } @else if (pelicula(); as peliculaActual) {
       <div class="compra-resumen">
-        <h1>Comprar entrada</h1>
-
+        <h1>Comprar entradas</h1>
         <div class="pelicula-resumen">
-          <img [src]="peliculaActual.imagen" [alt]="'Póster de ' + peliculaActual.titulo" />
-
+          <img [src]="peliculaActual.imagen" [alt]="'Poster de ' + peliculaActual.titulo" />
           <div>
             <h2>{{ peliculaActual.titulo }}</h2>
             <p>Fecha: {{ funcionActual.fecha | fechaEstreno }}</p>
@@ -21,77 +16,75 @@
             <p>Sala: {{ funcionActual.id_sala }}</p>
             <p>Modalidad: {{ funcionActual.modalidad }}</p>
             <p>Idioma: {{ funcionActual.idioma }}</p>
-            <p>Precio función: ${{ funcionActual.precio_venta ?? funcionActual.precio_base }}</p>
-            @if (funcionActual.estado_venta === 'preventa') {
-              <p>Precio de preventa</p>
-            }
+            <p>Precio por entrada: ${{ funcionActual.precio_venta ?? funcionActual.precio_preventa ?? funcionActual.precio_base }}</p>
+            @if (funcionActual.estado_venta === 'preventa') { <p class="aviso-preventa">Precio especial de preventa.</p> }
           </div>
         </div>
       </div>
 
-      <!-- mostrar butacas -->
       <div class="butacas-section">
-        <h2>Elegí tu butaca</h2>
+        <h2>Elegi tus butacas</h2>
+        <p>Podes seleccionar hasta 8 butacas. Las butacas VIP tienen un adicional incluido en el resumen.</p>
         <div class="leyenda">
           <span><i class="leyenda-color normal"></i>Normales</span>
-          <span><i class="leyenda-color accesible"></i>Accesible para discapacitados</span>
-          <span><i class="leyenda-color vip"></i>VIP</span>
-          <span><i class="leyenda-color ocupada"></i>Ocupadas</span>
+          <span><i class="leyenda-color accesible"></i>Accesibles (filas J y K)</span>
+          <span><i class="leyenda-color vip"></i>VIP (filas R, S y T)</span>
+          <span><i class="leyenda-color ocupada"></i>Ocupadas o reservadas</span>
+          <span><i class="leyenda-color seleccionada"></i>Seleccionadas</span>
         </div>
-
+        <p class="ayuda-pasillos">Los espacios amplios representan los pasillos de la sala.</p>
+        <div class="pantalla">PANTALLA</div>
         <div class="butacas-mapa">
-          @for (butaca of butacas(); track butaca.id_butaca) {
-            <button
-              type="button"
-              class="butaca"
-              [class.accesible]="butaca.tipo === 'accesible'"
-              [class.vip]="butaca.tipo === 'vip'"
-              [class.ocupada]="butaca.ocupada"
-              [class.seleccionada]="butacaSeleccionada() === butaca.id_butaca"
-              [disabled]="butaca.ocupada"
-              (click)="seleccionarButaca(butaca.id_butaca)"
-            >
-              {{ butaca.fila }}{{ butaca.columna }}
-            </button>
-          }
-        </div>
-      </div>
-
-      @if (butacaSeleccionadaDatos(); as butaca) {
-        <!-- Aviso de edad (ir acompanado por un adulto) -->
-          @if (mensajeEdad()) {
-            <div
-              class="mensaje-edad"
-              [class.error]="!ContinuarCompraEdad()"
-              [class.aviso]="ContinuarCompraEdad()"
-            >
-              {{ mensajeEdad() }}
+          @for (fila of filasButacas(); track fila.fila) {
+            <div class="fila-butacas">
+              <strong class="etiqueta-fila">{{ fila.fila }}</strong>
+              @for (butaca of fila.butacas; track butaca.id_butaca) {
+                <button type="button" class="butaca"
+                  [class.accesible]="butaca.tipo === 'accesible'"
+                  [class.vip]="butaca.tipo === 'vip'"
+                  [class.ocupada]="butaca.ocupada"
+                  [class.seleccionada]="butacasSeleccionadas().includes(butaca.id_butaca)"
+                  [class.pasillo-izq]="(butaca.tipo === 'accesible' && (butaca.columna === 3 || butaca.columna === 13)) || (butaca.tipo !== 'accesible' && (butaca.columna === 5 || butaca.columna === 25))"
+                  [disabled]="butaca.ocupada"
+                  [attr.aria-pressed]="butacasSeleccionadas().includes(butaca.id_butaca)"
+                  [attr.aria-label]="'Fila ' + butaca.fila + ', butaca ' + butaca.columna + ', ' + butaca.tipo"
+                  (click)="seleccionarButaca(butaca.id_butaca)">
+                  {{ butaca.columna }}
+                </button>
+              }
             </div>
           }
-        <div class="seleccion-resumen">
-          <h2>Butaca seleccionada</h2>
-          <p>Butaca: <strong>{{ butaca.fila }}{{ butaca.columna }}</strong></p>
-          <p>Tipo: <strong>{{ butaca.tipo }}</strong></p>
-          @if (butaca.precio_extra > 0) {
-            <p>Precio extra: <strong>${{ butaca.precio_extra }}</strong></p>
-          }
+        </div>
+        @if (butacasDisponibles() === 0) {
+          <div class="lista-espera-aviso">
+            <h3>No quedan butacas disponibles</h3>
+            <p>Anotate en la lista de espera para recibir una oferta si se libera una butaca. La oferta dura 15 minutos.</p>
+            @if (authService.currentUser()) {
+              <button type="button" class="continuar-btn" (click)="irListaEspera()">Unirme a la lista de espera</button>
+            } @else {
+              <p><a routerLink="/login">Inicia sesion</a> para anotarte en la lista de espera.</p>
+            }
+          </div>
+        }
+      </div>
 
-          <button
-            type="button"
-            class="continuar-btn"
-            [disabled]="!ContinuarCompraEdad()"
-            (click)="irCandyBar()"
-          >
-            Continuar compra
-          </button>
+      @if (butacasSeleccionadasDatos().length > 0) {
+        <div class="seleccion-resumen">
+          <h2>Butacas seleccionadas ({{ butacasSeleccionadasDatos().length }})</h2>
+          <ul>
+            @for (butaca of butacasSeleccionadasDatos(); track butaca.id_butaca) {
+              <li>{{ butaca.fila }}{{ butaca.columna }} — {{ butaca.tipo }} @if (butaca.precio_extra > 0) { (adicional: ${{ butaca.precio_extra }}) }</li>
+            }
+          </ul>
+          @if (mensajeEdad()) {
+            <div class="mensaje-edad" [class.error]="!ContinuarCompraEdad()" [class.aviso]="ContinuarCompraEdad()">{{ mensajeEdad() }}</div>
+          }
+          <button type="button" class="continuar-btn" [disabled]="!ContinuarCompraEdad()" (click)="irCandyBar()">Continuar con Candy Bar y datos de compra</button>
         </div>
       }
     }
   } @else {
-    <div>
-      <p>Función no encontrada</p>
-    </div>
+    <div class="not-found"><p>Funcion no encontrada</p></div>
   }
-
   <button type="button" class="back-btn" (click)="volver()">Volver</button>
 </section>

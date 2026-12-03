@@ -188,8 +188,19 @@ export class Register {
         this.registerForm.reset();
       }
 
-    } catch (error: any) {
-      this.errorMessage.set('Error al registrarse.');
+    } catch (error: unknown) {
+      const mensaje = error instanceof Error ? error.message.toLowerCase() : '';
+      if (mensaje.includes('already registered') || mensaje.includes('already been registered') || mensaje.includes('user already exists')) {
+        this.errorMessage.set('Este correo electronico ya esta registrado.');
+      } else if (mensaje.includes('password') && (mensaje.includes('weak') || mensaje.includes('short'))) {
+        this.errorMessage.set('La contraseña no cumple los requisitos de seguridad.');
+      } else if (mensaje.includes('email') && mensaje.includes('invalid')) {
+        this.errorMessage.set('El correo electronico no tiene un formato valido.');
+      } else if (mensaje.includes('network') || mensaje.includes('fetch')) {
+        this.errorMessage.set('No se pudo conectar con el servicio de registro. Comprueba tu conexion.');
+      } else {
+        this.errorMessage.set('No se pudo completar el registro. Comprueba los datos e intentalo de nuevo.');
+      }
     } finally {
       this.isLoading.set(false);
     }

@@ -1,0 +1,59 @@
+<main class="feature-page">
+  <header class="feature-header">
+    <div>
+      <h1>Propuestas de peliculas</h1>
+      <p>
+        Revisa sugerencias de clientes. Al aceptar, el formulario de alta se abre con titulo y sinopsis precargados.
+      </p>
+    </div>
+
+    <a routerLink="/admin">Volver al panel</a>
+  </header>
+  @if (error()) { 
+    <p class="message error" role="alert">{{ error() }}</p> 
+  }
+
+  @if (mensaje()) { 
+    <p class="message success" role="status">{{ mensaje() }}</p> 
+  }
+  
+  @if (cargando()) { 
+    <p>Cargando propuestas...</p> 
+  }
+  @else if (!propuestas().length) { 
+    <section class="feature-card">
+      <p>No hay propuestas pendientes.</p>
+    </section> 
+  }
+  @else {
+  @for (propuesta of propuestas(); track propuesta.id_propuesta) {
+  <article class="feature-card">
+    <h2>{{ propuesta.titulo }}</h2>
+    <p>
+      <strong>Cliente:</strong> 
+      {{ propuesta.usuario?.nombre }} {{ propuesta.usuario?.apellido }} ({{propuesta.usuario?.email }})
+    </p>
+
+    <p><strong>Descripcion:</strong> {{ propuesta.descripcion }}</p>
+    <p><strong>Motivo:</strong> {{ propuesta.motivo }}</p>
+
+    <small>Enviada: {{ propuesta.creada_en | date:'dd/MM/yyyy HH:mm' }}</small>
+
+    <label [for]="'respuesta-' + propuesta.id_propuesta">Respuesta (opcional)</label>
+    <textarea [id]="'respuesta-' + propuesta.id_propuesta" [ngModel]="respuesta()[propuesta.id_propuesta] ?? ''"
+      (ngModelChange)="cambiarRespuesta(propuesta.id_propuesta, $event)" rows="2" maxlength="1000">
+    </textarea>
+
+    <div class="actions">
+      <button type="button" [disabled]="resolviendo() !== null" (click)="aceptar(propuesta)">
+        {{ resolviendo() === propuesta.id_propuesta ? 'Procesando...' : 'Aceptar y completar pelicula' }}
+      </button>
+
+      <button type="button" class="secondary" [disabled]="resolviendo() !== null" (click)="rechazar(propuesta)">
+        Rechazar
+      </button>
+    </div>
+  </article>
+  }
+  }
+</main>

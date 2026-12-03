@@ -1,3 +1,4 @@
+
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -16,19 +17,12 @@ export class Login {
   private router = inject(Router);
 
   loginForm = this.fb.group({
-    email: ['', [
-      Validators.required,
-      Validators.email]
-    ],
-    password: ['', [
-      Validators.required,
-      Validators.minLength(6),
-      Validators.pattern(/^[0-9]+$/)]],
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
-
 
   async onSubmit(): Promise<void> {
     if (this.loginForm.invalid) {
@@ -42,35 +36,80 @@ export class Login {
     const { email, password } = this.loginForm.value;
 
     try {
-      const { error } = await this.authService.signIn(email!, password!);
+      const { data, error } = await this.authService.signIn(
+        email!, password!
+      );
 
       if (error) {
         throw error;
       }
 
-      // Obtenemos los datos del usuario autenticado.
-      const usuario = this.authService.currentUserData();
+      if (!data.user) {
+        throw new Error('No se encontraron los datos del usuario.');
+      }
 
-      // Redirigimos segun el rol.
-      if (usuario?.rol === 'administrador') {
-        // si es administrador, redirigimos a la pagina de administracion.
+      // Cargamos el perfil antes de decidir la pantalla de destino.
+      const usuario = await this.authService.cargarDatosUsuario(
+        data.user.id
+      );
+
+      if (!usuario) {
+        await this.authService.signOut();
+        throw new Error('No se encontraron los datos del usuario.');
+      }
+
+      if (usuario.rol === 'administrador') {
         await this.router.navigate(['/admin']);
 
-      } else if (usuario?.rol === 'empleado') {
-        // si es empleado, redirigimos a la pagina de empleado.
+      } else if (usuario.rol === 'empleado') {
         await this.router.navigate(['/empleado']);
+
       } else {
-        // si es usuario normal, redirigimos a la pagina de inicio.
         await this.router.navigate(['/home']);
       }
     } catch (error: unknown) {
-      this.errorMessage.set(
-        error instanceof Error 
-        ? error.message : 'Error al iniciar sesion.'
-      );
+      const mensaje =
+        error instanceof Error ? error.message : String(error ?? '');
+
+      this.errorMessage.set(this.traducirError(mensaje));
     } finally {
       this.isLoading.set(false);
     }
   }
 
+  private traducirError(mensaje: string): string {
+    const texto = mensaje.toLowerCase();
+
+    if (
+      texto.includes('invalid login credentials') ||
+      texto.includes('invalid credentials') ||
+      texto.includes('invalid email or password')
+    ) {
+      return 'El correo electronico o la contraseña son incorrectos.';
+    }
+
+    if (
+      texto.includes('email not confirmed') ||
+      texto.includes('email unconfirmed')
+    ) {
+      return 'Tu correo electronico todavia no esta confirmado. Revisa tu bandeja de entrada.';
+    }
+
+    if (texto.includes('user not found') || texto.includes('no user')) {
+      return 'No existe una cuenta registrada con ese correo electronico.';
+    }
+
+    if (
+      texto.includes('too many requests') ||
+      texto.includes('rate limit')
+    ) {
+      return 'Hubo demasiados intentos. Espera un momento antes de volver a intentarlo.';
+    }
+
+    if (texto.includes('network') || texto.includes('fetch')) {
+      return 'No se pudo conectar con el servicio de inicio de sesion. Comprueba tu conexion.';
+    }
+
+    return 'No se pudo iniciar sesion. Verifica que el correo y la contraseña sean correctos.';
+  }
 }

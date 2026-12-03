@@ -4,44 +4,97 @@
   </div>
 
   <nav class="nav-links">
-    <a routerLink="/home" routerLinkActive="active">
-      🏠 Inicio
-    </a>
-
-    <a routerLink="/proximamente" routerLinkActive="active">
-      Proximamente
-    </a>
+    <a routerLink="/home" routerLinkActive="active">🏠 Inicio</a>
+    <a routerLink="/proximamente" routerLinkActive="active">Proximamente</a>
 
     @if (authService.currentUser()) {
-      <a routerLink="/mis-compras" routerLinkActive="active">
-        Mis compras
+    @if (authService.currentUserData()?.rol === 'cliente') {
+    <a routerLink="/mis-compras" routerLinkActive="active">
+      Mis compras
+    </a>
+
+    <a routerLink="/perfil" routerLinkActive="active">
+      Mi perfil
+    </a>
+
+    <a routerLink="/proponer-pelicula" routerLinkActive="active">
+      Proponer pelicula
+    </a>
+    }
+
+    <a routerLink="/notificaciones" routerLinkActive="active">
+      Notificaciones
+    </a>
+
+    @if (authService.currentUserData()?.rol === 'empleado') {
+      <a routerLink="/empleado" routerLinkActive="active">
+        Panel de empleado
+      </a>
+    }
+
+    @if (authService.currentUserData()?.rol === 'administrador') {
+      <a routerLink="/admin" routerLinkActive="active">
+        Panel de Administracion
       </a>
 
-      <a routerLink="/perfil" routerLinkActive="active">
-        Mi perfil
-      </a>
+    <!-- 
+      <a routerLink="/admin/peliculas" routerLinkActive="active">
+      Peliculas
+    </a>
 
-      @if (authService.currentUserData()?.rol === 'administrador') {
-        <a routerLink="/admin" routerLinkActive="active">
-          Administracion
-        </a>
+    <a routerLink="/admin/funciones" routerLinkActive="active">
+      Funciones
+    </a>
 
-        <a routerLink="/admin/estadisticas" routerLinkActive="active">
-          Estadisticas
-        </a>
+    <a routerLink="/admin/salas" routerLinkActive="active">
+      Salas
+    </a>
 
-        <a routerLink="/admin/actividad" routerLinkActive="active">
-          Actividad
-        </a>
-      }
+    <a routerLink="/admin/candy-bar" routerLinkActive="active">
+      Candy Bar
+    </a>
 
-      <a href="#" (click)="logout(); $event.preventDefault()">
-        🚪 Cerrar sesion
-      </a>
+    <a routerLink="/admin/descuentos" routerLinkActive="active">
+      Descuentos y preventas
+    </a>
+
+    <a routerLink="/admin/cupones" routerLinkActive="active">
+      Cupones
+    </a> 
+    -->
+
+    <a routerLink="/admin/estadisticas" routerLinkActive="active">
+      Estadisticas
+    </a>
+
+    <a routerLink="/admin/actividad" routerLinkActive="active">
+      Actividad
+    </a>
+
+    <a routerLink="/admin/propuestas-pelicula" routerLinkActive="active">
+      Propuestas
+    </a>
+
+    <a routerLink="/admin/permisos" routerLinkActive="active">
+      Roles y permisos
+    </a>
+
+    <a routerLink="/admin/lista-espera" routerLinkActive="active">
+      Lista de espera
+    </a>
+
+    <a routerLink="/admin/cancelar-funcion" routerLinkActive="active">
+      Cancelar funcion
+    </a>
+    }
+
+    <a href="#" (click)="logout(); $event.preventDefault()">
+      🚪 Cerrar sesion
+    </a>
     } @else {
-      <a routerLink="/login" routerLinkActive="active">
-        🔑 Iniciar sesion
-      </a>
+    <a routerLink="/login" routerLinkActive="active">
+      🔑 Iniciar sesion
+    </a>
     }
   </nav>
 </header>

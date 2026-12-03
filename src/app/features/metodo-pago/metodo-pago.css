@@ -62,3 +62,5 @@
 .credito h2 {
     margin-top: 0;
 }
+.error-pago { padding: .8rem; border-radius: 8px; background: #ffe6e6; color: #991b1b; }
+.credito input { width: 100%; max-width: 420px; box-sizing: border-box; margin: .5rem 0; padding: .7rem; }

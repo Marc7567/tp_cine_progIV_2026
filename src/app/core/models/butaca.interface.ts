@@ -10,5 +10,5 @@ export interface Butaca {
 // interface que nos dice si una butaca esta ocupada
 // para una funcion
 export interface ButacaDisponibilidad extends Butaca { 
-    ocupada: boolean; 
+  ocupada: boolean; 
 }

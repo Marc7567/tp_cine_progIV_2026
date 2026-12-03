@@ -100,13 +100,15 @@ export class GenerarPdf implements OnInit {
 
       y += 6;
 
-      pdf.text(`Butaca: ${compraActual.butaca.fila}${compraActual.butaca.columna}`, 30, y);
-
+      pdf.text('Butacas:', 30, y);
       y += 6;
-
-      pdf.text(`Tipo: ${compraActual.butaca.tipo}`, 30, y);
-
-      y += 10;
+      const butacas = compraActual.butacas?.length ? compraActual.butacas : [compraActual.butaca];
+      for (const butaca of butacas) {
+        pdf.text(`${butaca.fila}${butaca.columna} - ${butaca.tipo} (adicional $${Number(butaca.precio_extra ?? 0)})`, 34, y);
+        y += 6;
+        if (y > 250) { pdf.addPage(); y = 20; }
+      }
+      y += 4;
 
       if (compraActual.combos.length > 0 || compraActual.productos.length > 0) {
         pdf.setFont('helvetica', 'bold');

@@ -1,98 +1,137 @@
 <section class="resumen-compra">
-  <h2>Resumen de su compra:</h2>
-
-  <!-- datos den comprador -->
+  <h2>Resumen de tu compra</h2>
   @if (comprador(); as compradorActual) {
-    <div class="comprador-resumen">
-      <h3>Datos del comprador:</h3>
-      <p><strong>Nombre: </strong> {{ compradorActual.nombre }} {{ compradorActual.apellido }}</p>
-      <p><strong>DNI: </strong> {{ compradorActual.dni }}</p>
-      <p><strong>Email: </strong> {{ compradorActual.email }}</p>
-    </div>
+  <div class="comprador-resumen">
+    <h3>Datos del comprador</h3>
+    
+    <p><strong>Nombre:</strong> {{ compradorActual.nombre }} {{ compradorActual.apellido }}</p>
+    <p><strong>DNI:</strong> {{ compradorActual.dni }}</p>
+    <p><strong>Email:</strong> {{ compradorActual.email }}</p>
+    <p><strong>Fecha de nacimiento:</strong> {{ compradorActual.fechaNacimiento }}</p>
+
+    @if (compradorActual.adultoAcompanante) { 
+      <p>Adulto responsable acompañante declarado.</p> 
+    }
+  </div>
   }
 
   @if (pelicula(); as peliculaActual) {
-    <div class="pelicula-resumen">
-      <img [src]="peliculaActual.imagen" [alt]="peliculaActual.titulo" />
+  <div class="pelicula-resumen">
+    <img [src]="peliculaActual.imagen" [alt]="peliculaActual.titulo" />
+    <div>
 
-      <div>
-        <p><strong>Pelicula:</strong>{{ peliculaActual.titulo }}</p>
+      <p><strong>Pelicula:</strong> {{ peliculaActual.titulo }}</p>
 
-        @if (funcion(); as funcionActual) {
-          <p><strong>Fecha:</strong>{{ funcionActual.fecha }}</p>
-          <p>
-            <strong>Horario:</strong>
-            {{ funcionActual.hora_inicio }} -{{ funcionActual.hora_fin }}
-          </p>
-          <p><strong>Sala:</strong>{{ funcionActual.id_sala }}</p>
-          <p><strong>Modalidad:</strong>{{ funcionActual.modalidad }}</p>
-          <p><strong>Idioma:</strong>{{ funcionActual.idioma }}</p>
-          <p><strong>Precio de la funcion: </strong>${{ funcionActual.precio_base }}</p>
-        }
-      </div>
-    </div>
-  }
-
-  <!-- datos de la funcion y la butaca -->
-  @if (butaca(); as butacaActual) {
-    <div class="butaca-resumen">
       @if (funcion(); as funcionActual) {
-        <p><strong>Butaca: </strong>{{ butacaActual.fila }}{{ butacaActual.columna }}</p>
-        <p><strong>Tipo: </strong>{{ butacaActual.tipo }}</p>
-        @if (butacaActual.precio_extra > 0) {
-          <p>
-            Precio:<strong>${{ butacaActual.precio_extra }}</strong>
-          </p>
-        }
+        <p><strong>Fecha:</strong> {{ funcionActual.fecha }}</p>
+        <p><strong>Horario:</strong> {{ funcionActual.hora_inicio }} - {{ funcionActual.hora_fin }}</p>
+        <p><strong>Sala:</strong> {{ funcionActual.id_sala }}</p>
+        <p><strong>Modalidad:</strong> {{ funcionActual.modalidad }}</p>
+        <p><strong>Idioma:</strong> {{ funcionActual.idioma }}</p>
+        <p><strong>Precio por entrada:</strong> ${{ precioEntrada() }}</p>
       }
     </div>
+  </div>
+  }
 
-    <!-- productos comprador (si es que compro) -->
-    @if (productos().length > 0 || combos().length > 0) {
-      <div class="candy-resumen">
-        @if (combos().length > 0) {
-          <h4>Combos</h4>
-          <ul>
-            @for (seleccionado of combos(); track seleccionado.combo.id_combo) {
-              <li>
-                {{ seleccionado.cantidad }} x {{ seleccionado.combo.nombre }} - ${{
-                  seleccionado.combo.precio * seleccionado.cantidad
-                }}
-              </li>
-            }
-          </ul>
+  <section class="butacas-resumen">
+    <h3>Butacas ({{ butacasMostrar().length }})</h3>
+    <ul>
+      @for (butaca of butacasMostrar(); track butaca.id_butaca; let indice = $index) {
+      <li>
+        {{ butaca.fila }}{{ butaca.columna }} — {{ butaca.tipo }}:
+        @if (butacaIncluidaEnCombo(indice)) { 
+          Entrada incluida en combo 
+          @if (butaca.precio_extra > 0) { 
+            + adicional VIP ${{ butaca.precio_extra }} 
+          } 
         }
+        @else { 
+          ${{ precioButacaResumen(butaca, indice) }} 
+        }
+      </li>
+      }
+    </ul>
+  </section>
 
-        @if (productos().length > 0) {
-          <h4>Productos:</h4>
-          <ul>
-            @for (seleccionado of productos(); track seleccionado.producto.id_producto) {
-              <li>
-                {{ seleccionado.cantidad }} x {{ seleccionado.producto.nombre }} - ${{
-                  seleccionado.producto.precio * seleccionado.cantidad
-                }}
-              </li>
-            }
-          </ul>
+  @if (productos().length > 0 || combos().length > 0) {
+  <div class="candy-resumen">
+    <h3>Candy Bar</h3>
+
+    @if (combos().length > 0) {
+      <h4>Combos</h4>
+      <ul>
+        @for (seleccionado of combos(); track seleccionado.combo.id_combo) { 
+          <li>
+            {{ seleccionado.cantidad }} x {{seleccionado.combo.nombre }} — ${{ seleccionado.combo.precio * seleccionado.cantidad }}
+          </li> 
         }
-        <p><strong>Total: </strong> ${{ totalCandyBar() }}</p>
-      </div>
+      </ul>
+    }
+    @if (productos().length > 0) {
+      <h4>Productos</h4>
+      <ul>
+        @for (seleccionado of productos(); track seleccionado.producto.id_producto) {
+          <li>
+            {{ seleccionado.cantidad }} x {{ seleccionado.producto.nombre }} — ${{ seleccionado.producto.precio * seleccionado.cantidad }}
+          </li> 
+        }
+      </ul>
+    }
+    <p><strong>Total Candy Bar:</strong> ${{ totalCandyBar() }}</p>
+  </div>
+  }
+
+  <section class="cupon-panel">
+    <h3>Cupon de descuento</h3>
+    <p>Los cupones se validan nuevamente al confirmar la compra.</p>
+    
+    <div class="cupon-input">
+      <input type="text" [value]="codigoCupon()" (input)="codigoCupon.set(($any($event.target)).value)"
+        placeholder="Ingresar codigo" [disabled]="!!codigoCuponAplicado()" />
+
+      @if (!codigoCuponAplicado()) {
+        <button type="button" class="boton" (click)="aplicarCupon()" [disabled]="cargandoCupon()">
+          {{ cargandoCupon() ? 'Validando...' : 'Aplicar cupon' }}
+        </button>
+      } @else {
+        <button type="button" class="boton secundario" (click)="quitarCupon()">
+          Quitar cupon
+        </button>
+      }
+
+    </div>
+    @if (mensajeCupon()) { 
+      <p class="mensaje-cupon" role="status">
+        {{ mensajeCupon() }}
+      </p> 
+    }
+  </section>
+
+  @if (combosSuperanButacas()) {
+    <p class="mensaje-cupon" role="alert">
+      Los combos seleccionados incluyen {{ entradasIncluidasEnCombos() }} entradas. Selecciona al menos esa cantidad de butacas.
+    </p>
     }
 
-    <div class="resumen-total">
-      <h3>Total: ${{ totalCompra() }}</h3>
-      @if (esPrimeraCompra()) {
-        <p>
-          Descuento del 20% por 1ra compra (-${{ descuentoPrimeraCompra() }})
-        </p>
-        <h2>Total con descuento: ${{ totalFinal() }}</h2>
-      }
-    </div>
+  <div class="resumen-total">
+    <p>Entradas + Candy Bar: <strong>${{ totalCompra() }}</strong></p>
+    @if (esPrimeraCompra() && descuentoPrimeraCompra() > 0) {
+      <p>Descuento por primera compra ({{ porcentajePrimeraCompra() }}%): -${{ descuentoPrimeraCompra() }}</p>
+    }
+    @if (codigoCuponAplicado()) {
+      <p>Cupon {{ codigoCuponAplicado() }} ({{ porcentajeCupon() }}%): -${{ descuentoCupon() }}</p>
+    }
+    <h2>Total: ${{ totalFinal() }}</h2>
+  </div>
 
-    <div class="acciones-compra">
-      <button type="button" class="boton">Cancelar compra</button>
+  <div class="acciones-compra">
+    <button type="button" class="boton secundario" (click)="cancelar()">
+      Volver a elegir butacas
+    </button>
 
-      <button type="button" class="boton" (click)="continuarAlPago()">Continuar con el pago</button>
-    </div>
-  }
+    <button type="button" class="boton" (click)="continuarAlPago()" [disabled]="combosSuperanButacas()">
+      Continuar con el pago
+    </button>
+  </div>
 </section>

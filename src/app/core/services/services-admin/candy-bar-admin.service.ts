@@ -58,14 +58,12 @@ export class CandyBarAdminService {
         const { data, error } = await this.supabase
             .from('productos')
             .select(
-                'id_producto, nombre, descripcion, categoria, precio, imagen, stock, activo',
+                'id_producto, nombre, descripcion, categoria, precio, imagen, stock, activo'
             )
             .order('nombre', { ascending: true });
 
         if (error) {
-            throw new Error(
-                'No se pudieron cargar los productos: ' + error.message,
-            );
+            throw new Error('No se pudieron cargar los productos: ' + error.message);
         }
 
         return (data ?? []) as ProductoCandyBar[];
@@ -88,7 +86,7 @@ export class CandyBarAdminService {
 
         await this.actividadService.registrar(
             'crear_producto',
-            `Se creo el producto "${data.nombre}" (ID: ${data.id_producto}).`,
+            `Se creo el producto "${data.nombre}" (ID: ${data.id_producto}).`
         );
     }
 
@@ -106,15 +104,11 @@ export class CandyBarAdminService {
             .maybeSingle();
 
         if (error) {
-            throw new Error(
-                'No se pudo actualizar el producto: ' + error.message,
-            );
+            throw new Error('No se pudo actualizar el producto: ' + error.message);
         }
 
         if (!data) {
-            throw new Error(
-                'No se encontro el producto que intentas actualizar.',
-            );
+            throw new Error('No se encontro el producto que intentas actualizar.');
         }
 
         await this.actividadService.registrar(
@@ -142,9 +136,7 @@ export class CandyBarAdminService {
             .order('nombre', { ascending: true });
 
         if (error) {
-            throw new Error(
-                'No se pudieron cargar los combos: ' + error.message,
-            );
+            throw new Error('No se pudieron cargar los combos: ' + error.message);
         }
 
         return (data ?? []).map((fila: any) => ({
@@ -181,18 +173,13 @@ export class CandyBarAdminService {
             .single();
 
         if (error) {
-            throw new Error(
-                'No se pudo crear el combo: ' + error.message,
-            );
+            throw new Error('No se pudo crear el combo: ' + error.message);
         }
 
         const idCombo = Number(data.id_combo);
 
         try {
-            await this.guardarProductosCombo(
-                idCombo,
-                datos.productos,
-            );
+            await this.guardarProductosCombo(idCombo, datos.productos);
         } catch (error: unknown) {
             // Intentamos revertir el combo si no se guardaron sus productos.
             const { error: errorEliminar } = await this.supabase
@@ -201,10 +188,7 @@ export class CandyBarAdminService {
                 .eq('id_combo', idCombo);
 
             if (errorEliminar) {
-                console.error(
-                    'No se pudo revertir el combo incompleto:',
-                    errorEliminar.message,
-                );
+                console.error('No se pudo revertir el combo incompleto:', errorEliminar.message);
             }
 
             throw error;
@@ -237,15 +221,11 @@ export class CandyBarAdminService {
             .maybeSingle();
 
         if (error) {
-            throw new Error(
-                'No se pudo actualizar el combo: ' + error.message,
-            );
+            throw new Error('No se pudo actualizar el combo: ' + error.message);
         }
 
         if (!data) {
-            throw new Error(
-                'No se encontro el combo que intentas actualizar.',
-            );
+            throw new Error('No se encontro el combo que intentas actualizar.');
         }
 
         const { error: errorEliminar } = await this.supabase
@@ -256,18 +236,15 @@ export class CandyBarAdminService {
         if (errorEliminar) {
             throw new Error(
                 'Se actualizaron los datos del combo, pero no se pudieron reemplazar sus productos: ' +
-                errorEliminar.message,
+                errorEliminar.message
             );
         }
 
-        await this.guardarProductosCombo(
-            idCombo,
-            datos.productos,
-        );
+        await this.guardarProductosCombo(idCombo, datos.productos);
 
         await this.actividadService.registrar(
             'editar_combo',
-            `Se modifico el combo "${data.nombre}" (ID: ${idCombo}).`,
+            `Se modifico el combo "${data.nombre}" (ID: ${idCombo}).`
         );
     }
 
@@ -283,20 +260,16 @@ export class CandyBarAdminService {
             .maybeSingle();
 
         if (error) {
-            throw new Error(
-                'No se pudo cambiar el estado del combo: ' + error.message,
-            );
+            throw new Error('No se pudo cambiar el estado del combo: ' + error.message);
         }
 
         if (!data) {
-            throw new Error(
-                'No se encontro el combo que intentas modificar.',
-            );
+            throw new Error('No se encontro el combo que intentas modificar.');
         }
 
         await this.actividadService.registrar(
             'cambiar_estado_combo',
-            `Se ${activo ? 'activo' : 'desactivo'} el combo "${data.nombre}" (ID: ${idCombo}).`,
+            `Se ${activo ? 'activo' : 'desactivo'} el combo "${data.nombre}" (ID: ${idCombo}).`
         );
     }
 
@@ -311,7 +284,7 @@ export class CandyBarAdminService {
         const filas = productos.map((producto) => ({
             id_combo: idCombo,
             id_producto: producto.id_producto,
-            cantidad: producto.cantidad,
+            cantidad: producto.cantidad
         }));
 
         const { error } = await this.supabase
@@ -319,59 +292,42 @@ export class CandyBarAdminService {
             .insert(filas);
 
         if (error) {
-            throw new Error(
-                'No se pudieron guardar los productos del combo: ' +
-                error.message,
-            );
+            throw new Error('No se pudieron guardar los productos del combo: ' + error.message);
         }
     }
 
     private validarProducto(datos: DatosProducto): void {
         if (!datos.nombre.trim()) {
-            throw new Error(
-                'El nombre del producto es obligatorio.',
-            );
+            throw new Error('El nombre del producto es obligatorio.');
         }
 
         if (!datos.categoria.trim()) {
-            throw new Error(
-                'Selecciona o escribe una categoria.',
-            );
+            throw new Error('Selecciona o escribe una categoria.');
         }
 
         if (!Number.isFinite(datos.precio) || datos.precio < 0) {
-            throw new Error(
-                'El precio debe ser un numero mayor o igual a cero.',
-            );
+            throw new Error('El precio debe ser un numero mayor o igual a cero.');
         }
 
         if (!Number.isInteger(datos.stock) || datos.stock < 0) {
-            throw new Error(
-                'El stock debe ser un entero mayor o igual a cero.',
-            );
+            throw new Error('El stock debe ser un entero mayor o igual a cero.');
         }
     }
 
     private validarCombo(datos: DatosCombo): void {
         if (!datos.nombre.trim()) {
-            throw new Error(
-                'El nombre del combo es obligatorio.',
-            );
+            throw new Error('El nombre del combo es obligatorio.');
         }
 
         if (!Number.isFinite(datos.precio) || datos.precio < 0) {
-            throw new Error(
-                'El precio del combo no puede ser negativo.',
-            );
+            throw new Error('El precio del combo no puede ser negativo.');
         }
 
         if (
             !Number.isInteger(datos.cantidad_entradas) ||
             datos.cantidad_entradas < 0
         ) {
-            throw new Error(
-                'La cantidad de entradas debe ser un entero mayor o igual a cero.',
-            );
+            throw new Error('La cantidad de entradas debe ser un entero mayor o igual a cero.');
         }
 
         const ids = new Set<number>();
@@ -381,24 +337,18 @@ export class CandyBarAdminService {
                 !Number.isInteger(producto.id_producto) ||
                 producto.id_producto <= 0
             ) {
-                throw new Error(
-                    'Hay un producto invalido en el combo.',
-                );
+                throw new Error('Hay un producto invalido en el combo.');
             }
 
             if (
                 !Number.isInteger(producto.cantidad) ||
                 producto.cantidad <= 0
             ) {
-                throw new Error(
-                    'La cantidad de cada producto debe ser un entero mayor que cero.',
-                );
+                throw new Error('La cantidad de cada producto debe ser un entero mayor que cero.');
             }
 
             if (ids.has(producto.id_producto)) {
-                throw new Error(
-                    'No repitas un producto en el combo; modifica su cantidad.',
-                );
+                throw new Error('No repitas un producto en el combo; modifica su cantidad.');
             }
 
             ids.add(producto.id_producto);

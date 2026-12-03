@@ -19,6 +19,11 @@ export class MetodoPago implements OnInit {
 
   total = signal(Number(this.route.snapshot.queryParamMap.get('total')) || 0);
   pagoRealizado = signal(false);
+  errorPago = signal('');
+  codigoCredito = signal('');
+  consultandoCredito = signal(false);
+  mensajeCredito = signal('');
+  compraActual = this.compraService.compra;
   metodoSeleccionado = signal<string | null>(null);
 
   // credito
@@ -54,12 +59,25 @@ export class MetodoPago implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
-    if (!this.usuRegistrado()) {
-      return;
+    if (this.usuRegistrado()) {
+      const credito = await this.compraService.obtenerCreditoDisponible();
+      this.creditoDisponible.set(credito);
     }
-    
-    const credito = await this.compraService.obtenerCreditoDisponible();
-    this.creditoDisponible.set(credito);
+  }
+
+  async consultarCreditoAnonimo(): Promise<void> {
+    this.errorPago.set('');
+    this.mensajeCredito.set('');
+    const correo = this.compraActual()?.comprador.email ?? '';
+    if (!correo) { this.errorPago.set('No hay un correo de comprador guardado en esta compra.'); return; }
+    if (!this.codigoCredito().trim()) { this.errorPago.set('Ingresa el codigo de credito que recibiste.'); return; }
+    this.consultandoCredito.set(true);
+    try {
+      const credito = await this.compraService.obtenerCreditoDisponible(correo, this.codigoCredito());
+      this.creditoDisponible.set(credito);
+      this.mensajeCredito.set(credito > 0 ? `Credito disponible: $${credito}.` : 'No se encontro credito disponible para ese codigo y correo.');
+    } catch (e: unknown) { this.errorPago.set(e instanceof Error ? e.message : 'No se pudo consultar el credito.'); }
+    finally { this.consultandoCredito.set(false); }
   }
 
   seleccionarMetodo(metodo: string): void {
@@ -147,14 +165,15 @@ export class MetodoPago implements OnInit {
     }
 
     const montoCredito = this.creditoUsado();
-
-    const registrado = await this.compraService.registrarCompra(montoCredito);
-
-    if (!registrado) {
-      return;
+    this.errorPago.set('');
+    try {
+      const registrado = await this.compraService.registrarCompra(montoCredito, this.usuRegistrado() ? undefined : this.codigoCredito());
+      if (!registrado) { this.errorPago.set('No se pudo confirmar la compra. Intenta nuevamente.'); return; }
+      this.total.set(this.compraService.compra()?.totalCompra ?? this.total());
+      this.pagoRealizado.set(true);
+    } catch (e: unknown) {
+      this.errorPago.set(e instanceof Error ? e.message : 'No se pudo confirmar el pago.');
     }
-
-    this.pagoRealizado.set(true);
   }
 
   generarPDF(): void {

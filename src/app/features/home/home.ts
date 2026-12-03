@@ -101,6 +101,6 @@ export class Home {
   }
 
   verDetalle(id: number): void {
-    this.router.navigate(['/home/pelicula', id]);
+    this.router.navigate(['/pelicula', id]);
   }
 }

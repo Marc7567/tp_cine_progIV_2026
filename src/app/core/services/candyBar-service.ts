@@ -18,6 +18,7 @@ export class CandyBarService {
     cargando = signal(false);
     productos = this.productosSignal.asReadonly();
     combos = this.combosSignal.asReadonly();
+    
     combosProductos = this.combosProductosSignal.asReadonly();
     productosSeleccionados = this.productosSeleccionadosSignal.asReadonly();
     combosSeleccionados = this.combosSeleccionadosSignal.asReadonly();

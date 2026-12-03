@@ -12,12 +12,15 @@ export interface CompraActual {
   funcion: any;
   pelicula: any;
   butaca: any;
+  butacas: any[];
 
   comprador: {
     nombre: string;
     apellido: string;
     dni: string;
     email: string;
+    fechaNacimiento: string;
+    adultoAcompanante: boolean;
   };
 
   productos: ProductoComprado[];
@@ -25,5 +28,6 @@ export interface CompraActual {
   totalCandyBar: number;
   totalCompra: number;
   codigoCompra: string;
+  codigoCupon?: string | null;
   pagoRealizado: boolean;
 }

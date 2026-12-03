@@ -40,9 +40,8 @@
 
                 <div class="form-group">
                     <label for="capacidad">Cantidad de butacas</label>
-                    <input id="capacidad" name="capacidad" type="number" min="1" step="1" [(ngModel)]="capacidad"
-                        required />
-                    <small>Se distribuyen automaticamente en filas de 10.</small>
+                    <input id="capacidad" name="capacidad" type="number" [value]="532" disabled />
+                    <small>Distribucion fija de 20 filas A-T; J y K accesibles; R, S y T VIP; pasillos incluidos.</small>
                 </div>
             </div>
 
@@ -51,6 +50,21 @@
             </button>
         </form>
     </section>
+
+    @if (authService.currentUserData()?.rol === 'administrador') {
+    <section class="panel">
+        <h2>Precio adicional VIP</h2>
+        <p>Este importe se aplica a todas las butacas VIP existentes y a las salas que se creen a partir de ahora.</p>
+        <form (ngSubmit)="guardarPrecioVip()">
+            <div class="form-group">
+                <label for="precioVip">Precio adicional por butaca VIP ($)</label>
+                <input id="precioVip" name="precioVip" type="number" min="0" step="0.01" [(ngModel)]="precioVipNuevo" required />
+            </div>
+            <p>Precio actual: <strong>${{ precioVipActual }}</strong></p>
+            <button type="submit" class="primary-button" [disabled]="guardandoPrecioVip">{{ guardandoPrecioVip ? 'Guardando...' : 'Guardar precio VIP' }}</button>
+        </form>
+    </section>
+    }
 
     @if (editandoSala && salaSeleccionada) {
     <section class="panel">

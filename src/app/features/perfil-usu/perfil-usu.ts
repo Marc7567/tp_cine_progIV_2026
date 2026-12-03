@@ -5,6 +5,7 @@ import { DatePipe } from '@angular/common';
 import { CanjePerfil, PeliculaVista } from '../../core/models/perfil.interface.js';
 import { Usuario } from '../../core/models/usuario.interface.js'
 import { UsuarioService } from '../../core/services/usuario.service.js';
+import { ListaEsperaService, EntradaListaEspera } from '../../core/services/lista-espera.service.js';
 
 @Component({
   imports: [ReactiveFormsModule, DatePipe],
@@ -17,12 +18,14 @@ import { UsuarioService } from '../../core/services/usuario.service.js';
 export class PerfilUsu implements OnInit {
   private fb = inject(FormBuilder);
   private usuarioService = inject(UsuarioService);
+  private listaEsperaService = inject(ListaEsperaService);
   private router = inject(Router);
 
   perfil = signal<Usuario | null>(null);
   canjes = signal<CanjePerfil[]>([]);
   peliculasVistas = signal<PeliculaVista[]>([]);
   recompensas = signal<any[]>([]);
+  listaEspera = signal<EntradaListaEspera[]>([]);
   
   cargando = signal(true);
   guardando = signal(false);
@@ -180,15 +183,17 @@ export class PerfilUsu implements OnInit {
         fechaNacimiento: this.convertirFechaParaMostrar(perfil.fecha_nacimiento)
       });
 
-      const [canjes, peliculas, recompensas] = await Promise.all([
+      const [canjes, peliculas, recompensas, listaEspera] = await Promise.all([
         this.usuarioService.obtenerCanjes(),
         this.usuarioService.obtenerPeliculasVistas(),
-        this.usuarioService.obtenerRecompensas()
+        this.usuarioService.obtenerRecompensas(),
+        this.listaEsperaService.listarPropias()
       ]);
 
       this.canjes.set(canjes);
       this.peliculasVistas.set(peliculas);
       this.recompensas.set(recompensas);
+      this.listaEspera.set(listaEspera);
 
     } catch (error) {
       this.error.set('No se pudo cargar el perfil.');
@@ -319,6 +324,10 @@ export class PerfilUsu implements OnInit {
     } finally {
       this.canjeando.set(null);
     }
+  }
+
+  abrirListaEspera(idFuncion: number): void {
+    void this.router.navigate(['/lista-espera', idFuncion]);
   }
 
   volverHome(): void {

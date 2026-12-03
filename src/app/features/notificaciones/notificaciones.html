@@ -1,0 +1,79 @@
+<main class="feature-page">
+  <header class="feature-header">
+    <div>
+      <h1>Mis notificaciones</h1>
+      <p>Avisos de lista de espera, cancelaciones de funciones y propuestas.</p>
+    </div>
+    <a routerLink="/perfil">Volver al perfil</a>
+  </header>
+
+  <div class="notification-actions">
+    <button type="button" (click)="activarPush()">
+      Activar notificaciones
+    </button>
+    
+    <button type="button" class="secondary" (click)="cargar()">
+      Actualizar
+    </button>
+  </div>
+  
+  @if (error()) { 
+    <p class="message error" role="alert">{{ error() }}</p> 
+  }
+  
+  @if (mensaje()) { 
+    <p class="message success" role="status">{{ mensaje() }}</p> 
+  }
+  
+  @if (cargando()) { 
+    <p>Cargando notificaciones...</p> 
+  }
+
+  @else if (!notificaciones().length) { 
+    <section class="feature-card">
+      <p>No tenes notificaciones por ahora.</p>
+    </section> 
+  }
+  @else {
+  @for (n of notificaciones(); track n.id_notificacion) {
+  <article class="feature-card" [class.unread]="!n.leida">
+    <div class="notification-title">
+      <h2>{{ n.titulo }}</h2>
+      
+      <span>{{ n.leida ? 'Leida' : 'Nueva' }}</span>
+    </div>
+
+    <p>{{ n.mensaje }}</p>
+
+    <small>{{ n.creada_en | date:'dd/MM/yyyy HH:mm' }}</small>
+
+    @if (n.tipo === 'lista_espera' && vencimiento(n)) { 
+      <p>
+        <strong>La oferta vence:</strong> 
+        {{ vencimiento(n) | date:'HH:mm:ss' }}
+      </p> 
+    }
+    
+    @if (n.tipo === 'funcion_cancelada') { 
+      <p>
+        El credito ya fue acreditado en tu cuenta. Podes elegir otra funcion de la misma pelicula.
+      </p> 
+    }
+
+    <div class="actions">
+      @if (tienePelicula(n)) { 
+        <button type="button" (click)="abrirPelicula(n)">
+          {{ n.tipo === 'funcion_cancelada' ? 'Elegir otra funcion' : 'Ver pelicula' }}
+        </button> 
+      }
+
+      @if (!n.leida) { 
+        <button type="button" class="secondary" [disabled]="guardando() !== null" (click)="marcarLeida(n)">
+          Marcar como leida
+        </button> 
+      }
+    </div>
+  </article>
+  }
+  }
+</main>

@@ -100,6 +100,18 @@ export class PelisForm implements OnInit {
                 }
 
                 this.cargarDatosPelicula(peliculaActual);
+            } else {
+                // Si la pelicula proviene de una propuesta aceptada, se precargan titulo y sinopsis.
+                const tituloPropuesta = this.route.snapshot.queryParamMap.get('titulo');
+                const sinopsisPropuesta = this.route.snapshot.queryParamMap.get('sinopsis');
+                if (tituloPropuesta || sinopsisPropuesta) {
+                    this.peliculaForm.patchValue({
+                        titulo: tituloPropuesta ?? '',
+                        sinopsis: sinopsisPropuesta ?? '',
+                        activa: true,
+                        disponible_principal: false,
+                    });
+                }
             }
         } catch (error: unknown) {
             this.error.set(this.mensajeError(error));

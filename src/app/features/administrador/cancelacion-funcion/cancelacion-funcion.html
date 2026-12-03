@@ -1,0 +1,98 @@
+<main class="feature-page">
+  <header class="feature-header">
+    <div>
+      <h1>Cancelar funcion</h1>
+    </div>
+    <a routerLink="/admin">Volver al panel</a>
+  </header>
+
+  @if (error()) { 
+    <p class="message error" role="alert">{{ error() }}</p> 
+  }
+  @if (mensaje()) { 
+    <p class="message success" role="status">{{ mensaje() }}</p> 
+  }
+  @if (resultado(); as resultadoActual) { 
+    <section class="feature-card">
+      <h2>Resultado de la operacion</h2>
+
+      <p>Compras canceladas: <strong>{{ resultadoActual.compras_canceladas }}</strong></p>
+
+      <p>Credito total acreditado: <strong>${{ resultadoActual.credito_total | number:'1.2-2' }}</strong></p>
+      
+      <p>Se generaron notificaciones y ofertas para elegir otra funcion de la misma pelicula.</p>
+    </section> }
+  @if (confirmacion()) {
+  <section class="confirm-card">
+    <h2>Confirmar cancelacion</h2>
+    <p>Vas a cancelar <strong>{{ seleccionada()?.fecha }} {{ seleccionada()?.hora_inicio }}</strong>. Esta accion afecta
+      a todos los compradores y no puede deshacerse.</p>
+    
+    <div class="actions">
+      <button 
+        type="button" 
+        [disabled]="cancelando()" 
+        (click)="confirmarCancelacion()">
+        {{ cancelando() ? 'Cancelando...' : 'Confirmar y acreditar compras' }}
+      </button>
+        
+      <button type="button"
+        class="secondary" 
+        (click)="cancelarSeleccion()" 
+        [disabled]="cancelando()">Volver
+      </button>
+
+    </div>
+  </section>
+  } @else {
+      @if (cargando()) { 
+        <p>Cargando funciones...</p> 
+      }
+    @else if (!funciones().length) { 
+      <section class="feature-card">
+        <p>No hay funciones futuras activas para cancelar.</p>
+      </section> 
+    }
+  @else {
+  <section class="feature-card">
+    
+    <h2>Funciones futuras activas</h2>
+
+    @for (funcion of funciones(); track funcion.id_funcion) {
+      <article class="function-row">
+        <div>
+          <strong>Funcion: {{ funcion.id_funcion }} — Pelicula: {{ funcion.id_pelicula }}</strong>
+          
+          <p>Fecha: {{ funcion.fecha }}</p>
+          <p>Horario: {{ funcion.hora_inicio }}-{{ funcion.hora_fin }} </p>
+          <p>Sala: {{ funcion.id_sala }}</p>
+          <p>Modalidad: {{ funcion.modalidad }}</p>
+          <p>Idioma: {{ funcion.idioma }}</p>
+
+        </div>
+        <button type="button" (click)="seleccionar(funcion)">
+          Cancelar funcion
+        </button>
+      </article>
+    }
+  </section>
+
+  @if (seleccionada(); as funcionSeleccionada) { 
+    <section class="confirm-card">
+    <h2>Cancelar funcion ({{ funcionSeleccionada.id_funcion }})</h2>
+
+    <p>Fecha: {{ funcionSeleccionada.fecha }}</p>
+    <p>inicio: {{ funcionSeleccionada.hora_inicio }}</p>
+    <p>sala: {{ funcionSeleccionada.id_sala }}</p>
+
+    <p>El proceso acreditara el valor pagado mas el credito utilizado originalmente y registrara una oferta de
+      reubicacion para la misma pelicula.</p>
+      
+      <button type="button" class="danger"
+      (click)="confirmacion.set(true)">
+        Continuar 
+      </button>
+  </section> }
+  }
+  }
+</main>

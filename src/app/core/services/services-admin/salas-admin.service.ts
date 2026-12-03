@@ -30,6 +30,31 @@ export interface NuevaSala {
 export class SalasAdminService {
     private readonly supabase = inject(SupabaseService).client;
 
+    async obtenerPrecioVip(): Promise<number> {
+        const { data, error } = await this.supabase
+            .from('configuracion_cine')
+            .select('valor_numerico')
+            .eq('clave', 'precio_vip')
+            .maybeSingle();
+
+        if (error) {
+            throw new Error('No se pudo consultar el precio VIP: ' + error.message);
+        }
+
+        return Number(data?.valor_numerico ?? 1500);
+    }
+
+    async guardarPrecioVip(precio: number): Promise<void> {
+        if (!Number.isFinite(precio) || precio < 0) throw new Error('El precio VIP debe ser un numero mayor o igual que cero.');
+        
+        const { error } = await this.supabase
+            .rpc('configurar_precio_vip', { p_precio: precio });
+        
+        if (error) {
+            throw new Error('No se pudo actualizar el precio VIP: ' + error.message);
+        }
+    }
+
     async listarSalas(): Promise<Sala[]> {
         const { data, error } = await this.supabase
             .from('salas')
@@ -119,9 +144,7 @@ export class SalasAdminService {
         }
 
         if (entradas && entradas.length > 0) {
-            throw new Error(
-                'No se puede modificar una butaca que ya tiene entradas asociadas.'
-            );
+            throw new Error('No se puede modificar una butaca que ya tiene entradas asociadas.');
         }
 
         const { error } = await this.supabase

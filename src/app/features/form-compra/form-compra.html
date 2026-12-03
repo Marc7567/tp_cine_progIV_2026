@@ -22,7 +22,7 @@
           />
 
           @if (formularioCompra.controls.nombre.touched && formularioCompra.controls.nombre.invalid) {
-            <p class="error">debe tener entre 2 y 20 caracteres.</p>
+            <p class="error">El nombre es obligatorio y debe tener entre 2 y 60 caracteres.</p>
           }
         </div>
 
@@ -37,7 +37,7 @@
           />
 
           @if (formularioCompra.controls.apellido.touched && formularioCompra.controls.apellido.invalid) {
-            <p class="error">El apellido debe tener entre 2 y 20 caracteres.</p>
+            <p class="error">El apellido es obligatorio y debe tener entre 2 y 60 caracteres.</p>
           }
         </div>
 
@@ -52,7 +52,7 @@
           />
 
           @if (formularioCompra.controls.dni.touched && formularioCompra.controls.dni.invalid) {
-            <p class="error">El DNI debe tener 8 digitos.</p>
+            <p class="error">El DNI debe tener 7 u 8 digitos.</p>
           }
         </div>
 
@@ -71,8 +71,23 @@
           }
         </div>
 
-        <!-- boton continuar, 
-         muestra un resumen de la compra si todo los datos estan validados -->
+        <div class="campo">
+          <label for="fechaNacimientoCompra">Fecha de nacimiento</label>
+          <input id="fechaNacimientoCompra" type="date" formControlName="fechaNacimiento" [max]="fechaMaxima" />
+          @if (formularioCompra.controls.fechaNacimiento.touched && formularioCompra.controls.fechaNacimiento.invalid) {
+            <p class="error">La fecha de nacimiento es obligatoria.</p>
+          }
+        </div>
+
+        <div class="campo campo-acompanante">
+          <label>
+            <input type="checkbox" formControlName="adultoAcompanante" />
+            Declaro que el menor asistira acompañado por un adulto responsable cuando la clasificacion lo requiera.
+          </label>
+        </div>
+        @if (errorEdad()) { <p class="error" role="alert">{{ errorEdad() }}</p> }
+
+        <!-- boton continuar, muestra el resumen de las butacas y productos seleccionados -->
         <button 
             type="button" 
             class="continuar-btn" 
@@ -91,7 +106,8 @@
             [funcion]="funcionActual"
             [pelicula]="peliculaActual"
             [butaca]="butacaActual"
-            [comprador]="formularioCompra.value"
+            [butacas]="butacas()"
+            [comprador]="formularioCompra.getRawValue()"
             [productos]="productosComprados()"
             [combos]="combosComprados()"
             [totalCandyBar]="totalCandyBar()"

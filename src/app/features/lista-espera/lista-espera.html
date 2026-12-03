@@ -1,0 +1,109 @@
+<main class="feature-page">
+  @if (esAdmin()) {
+  <header class="feature-header">
+    <div>
+      <h1>Lista de espera</h1>
+      <p>Usuarios esperando butacas o con una oferta temporal activa.</p>
+    </div>
+    <a routerLink="/admin">Volver</a>
+  </header>
+
+  @if (error()) { 
+    <p class="message error" role="alert">{{ error() }}</p> 
+  }
+  @if (cargando()) { 
+    <p>Cargando lista...</p> 
+  }
+  @else if (!funcionesActivas().length) { 
+    <section class="feature-card">
+      <p>No hay personas en lista de espera actualmente.</p>
+    </section> 
+  }
+  @else {
+    <section class="feature-card">
+      <h2>Resumen por funcion</h2>
+      @for (id of idsFuncionesActivas(); track id) {
+        <p><strong>{{ nombrePeliculaPorFuncion(id) }}</strong> — {{ cantidadPorFuncion(id) }} en espera/oferta</p>
+      }
+    </section>
+
+  <section class="feature-card">
+    <h2>Cola de espera</h2>
+    @for (entrada of funcionesActivas(); track entrada.id_espera) {
+    <article class="queue-row">
+      <div>
+        <strong>{{ nombrePelicula(entrada) }}</strong>
+        <p>{{ entrada.usuarios?.nombre }} {{ entrada.usuarios?.apellido }} — {{ entrada.usuarios?.email }}</p>
+        
+        <small>
+          Funcion: {{ entrada.funciones?.fecha }} 
+          {{ entrada.funciones?.hora_inicio }} -
+          Alta: {{ entrada.creada_en | date:'dd/MM/yyyy HH:mm' }}
+        </small>
+
+      </div>
+
+      <div class="queue-meta">
+        <span [class.offered]="entrada.estado === 'ofrecida'">
+          {{ entrada.estado }}
+        </span>
+        @if (entrada.estado === 'ofrecida') { 
+          <small>Vence: {{ entrada.vence_en | date:'HH:mm:ss' }}</small> 
+        }
+      </div>
+
+    </article>
+    }
+  </section>
+  }
+  } @else {
+  <header class="feature-header">
+    <div>
+      <h1>Lista de espera</h1>
+      <p>Si no quedan butacas para esta funcion, anotate para recibir un lugar cuando se libere una.</p>
+    </div>
+    <a routerLink="/home">Volver a cartelera</a>
+  </header>
+  @if (error()) { 
+    <p class="message error" role="alert">{{ error() }}</p> 
+  }
+  @if (mensaje()) { 
+    <p class="message success" role="status">{{ mensaje() }}</p> 
+  }
+  <section class="feature-card">
+    
+    @if (cargando()) { 
+      <p>Consultando tu posicion...</p> 
+    }
+
+    @else if (posicion(); as entrada) {
+      @if (entrada.estado === 'ofrecida') {
+      <h2>Tenes una butaca disponible para comprar</h2>
+      <p>Dispones hasta {{ entrada.vence_en | date:'HH:mm:ss' }} para completar la compra.</p>
+
+      <p>La oferta vence 15 minutos despues de ser enviada.</p>
+
+      <button type="button" (click)="comprarOferta()">
+        Comprar
+      </button>
+    } @else {
+      <h2>Estas en la lista de espera</h2>
+      
+      <p>Tu posicion actual es: <strong>{{ entrada.posicion }}</strong></p>
+
+      <p>Te avisaremos cuando se libere una butaca. Al recibir la oferta tendras 15 minutos.</p>
+    
+      <button type="button" class="secondary" [disabled]="procesando()" (click)="salir()">
+        Salir de la lista
+      </button>
+    }
+    } @else {
+      <h2>Sin inscripcion activa</h2>
+      <p>La lista de espera se habilita cuando todas las butacas estan ocupadas.</p>
+      <button type="button" [disabled]="procesando()" (click)="unirse()">
+        {{ procesando() ? 'Procesando...' : 'Anotarme en la lista' }}
+        </button>
+    }
+  </section>
+  }
+</main>

@@ -110,8 +110,8 @@ export class FuncionesAdmin implements OnInit {
     this.error = '';
     this.mensaje = '';
 
-    if (!this.formulario.id_pelicula || !this.formulario.id_sala) {
-      this.error = 'Selecciona una pelicula y una sala.';
+    if (!this.formulario.id_pelicula) {
+      this.error = 'Selecciona una pelicula.';
       return;
     }
 

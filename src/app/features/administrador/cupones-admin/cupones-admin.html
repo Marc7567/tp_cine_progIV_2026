@@ -1,0 +1,98 @@
+<main class="feature-page">
+  <header class="feature-header">
+    <div>
+      <h1>Cupones</h1>
+
+      <p>Administra codigos de descuento, vigencia y edad minima. La validacion final se realiza dentro de la compra.</p>
+    </div>
+    
+    <a routerLink="/admin">Volver al panel</a>
+  </header>
+  @if (error) { 
+    <p class="message error" role="alert">{{ error }}</p> 
+  }
+  @if (mensaje) { 
+    <p class="message success" role="status">{{ mensaje }}</p> 
+  }
+  <section class="feature-card">
+    <h2>Crear cupon</h2>
+
+    <form (ngSubmit)="crear()">
+      <label>Codigo
+        <input name="codigo" 
+          [(ngModel)]="codigo" 
+          maxlength="30" 
+          required 
+          placeholder="CINE10">
+      </label>
+
+      <label>Descuento (%)
+        <input name="porcentaje" type="number" [(ngModel)]="porcentaje" min="1" max="100"
+          required>
+      </label>
+      
+      <label>Edad minima
+        <input name="edadMinima" type="number" [(ngModel)]="edadMinima" min="0" max="120"
+          required>
+      </label>
+      
+      <label>Fecha de inicio (opcional)
+        <input name="fechaInicio" type="date" [(ngModel)]="fechaInicio">
+      </label>
+
+      <label>Fecha de fin (opcional)
+        <input name="fechaFin" type="date" [(ngModel)]="fechaFin">
+      </label>
+
+      <button type="submit" [disabled]="guardando">
+        {{ guardando ? 'Guardando...' : 'Crear cupon' }}
+      </button>
+    </form>
+  </section>
+
+  <section class="feature-card">
+
+    <h2>Cupones creados</h2>
+    @if (cargando) { 
+      <p>Cargando cupones...</p> 
+    }
+    @else if (!cupones.length) { 
+      <p>No hay cupones configurados.</p> 
+    }
+    @else { <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Codigo</th>
+            <th>Descuento</th>
+            <th>Edad minima</th>
+            <th>Vigencia</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cupon of cupones; track cupon.id_cupon) { 
+            <tr>
+              <td>{{ cupon.codigo }}</td>
+              <td>{{ cupon.porcentaje_descuento }}%</td>
+              <td>{{ cupon.edad_minima }}+</td>
+              <td>{{ cupon.fecha_inicio || 'Desde hoy' }} — {{ cupon.fecha_fin || 'Sin vencimiento' }}</td>
+              <td>{{ cupon.activo ? 'Activo' : 'Inactivo' }}</td>
+              <td>
+                <button 
+                  type="button" 
+                  class="secondary" 
+                  (click)="cambiarEstado(cupon)"
+                >
+                  {{ cupon.activo ? 'Desactivar' :'Activar' }}
+                </button>
+              </td>
+            </tr> 
+          }
+        </tbody>
+      </table>
+    </div> 
+  }
+  </section>
+</main>

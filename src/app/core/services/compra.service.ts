@@ -3,17 +3,13 @@ import { CompraActual, ProductoComprado, ComboComprado } from '../models/compras
 import { SupabaseService } from './supabase.service.js';
 import { AuthService } from './auth.service.js';
 
-@Injectable({
-    providedIn: 'root'
-})
-
+@Injectable({ providedIn: 'root' })
 export class CompraService {
-    private supabase = inject(SupabaseService).client;
-    private authService = inject(AuthService);
-    private compraSignal = signal<CompraActual | null>(null);
-    private creditoUtilizadoSignal = signal(0);
-    
-    // ponemos a los signals solo de lectura (para que no se pueda modificar)
+    private readonly supabase = inject(SupabaseService).client;
+    private readonly authService = inject(AuthService);
+    private readonly compraSignal = signal<CompraActual | null>(null);
+    private readonly creditoUtilizadoSignal = signal(0);
+
     compra = this.compraSignal.asReadonly();
     creditoUtilizado = this.creditoUtilizadoSignal.asReadonly();
 
@@ -21,173 +17,173 @@ export class CompraService {
         funcion: any;
         pelicula: any;
         butaca: any;
+        butacas?: any[];
         comprador: {
             nombre: string;
             apellido: string;
             dni: string;
             email: string;
+            fechaNacimiento?: string;
+            adultoAcompanante?: boolean;
         };
         productos: ProductoComprado[];
         combos: ComboComprado[];
         totalCandyBar: number;
         totalCompra: number;
+        codigoCupon?: string;
     }): void {
         const codigoCompra = `QR-${crypto.randomUUID()}`;
+        const butacas = datos.butacas?.length ? datos.butacas : [datos.butaca];
 
         this.compraSignal.set({
             funcion: datos.funcion,
             pelicula: datos.pelicula,
-            butaca: datos.butaca,
+            butaca: butacas[0],
+            butacas,
             comprador: {
                 nombre: datos.comprador.nombre,
                 apellido: datos.comprador.apellido,
                 dni: datos.comprador.dni,
-                email: datos.comprador.email
+                email: datos.comprador.email,
+                fechaNacimiento: datos.comprador.fechaNacimiento ?? '',
+                adultoAcompanante: datos.comprador.adultoAcompanante ?? false,
             },
             productos: datos.productos,
             combos: datos.combos,
             totalCandyBar: datos.totalCandyBar,
             totalCompra: datos.totalCompra,
-            codigoCompra: codigoCompra,
-            pagoRealizado: false
+            codigoCompra,
+            codigoCupon: datos.codigoCupon?.trim().toUpperCase() || null,
+            pagoRealizado: false,
         });
-        
-        // reiniciamos el credito utilizado para la siguiente compra
         this.creditoUtilizadoSignal.set(0);
     }
-    
-    // funcion que muestra el credito del usuario (registrado)
-    async obtenerCreditoDisponible(): Promise<number> {
-        // verificamos si el usuario esta logueado
+
+    // Devuelve credito para un cliente registrado o credito de una compra anonima
+    // identificado por correo y codigo de credito entregado al cancelar una funcion.
+    async obtenerCreditoDisponible(email?: string, codigoCredito?: string): Promise<number> {
         const { data: { user }, error: authError } = await this.supabase.auth.getUser();
+        
+        if (!authError && user) {
+            const { data, error } = await this.supabase
+                .from('usuarios')
+                .select('credito, rol')
+                .eq('id_usuario', user.id)
+                .single();
+            if (error || !data || data.rol !== 'cliente') return 0;
 
-        if (authError || !user) {
-            return 0;
+            return Math.max(Number(data.credito ?? 0), 0);
         }
 
-        const { data, error } = await this.supabase
-            .from('usuarios')
-            .select('credito, rol')
-            .eq('id_usuario', user.id)
-            .single();
+        if (!email?.trim() || !codigoCredito?.trim()) return 0;
 
-        if (error || !data) {
-            return 0;
-        }
+        const { data, error } = await this.supabase.rpc('obtener_credito_comprador', {
+            p_email: email.trim().toLowerCase(),
+            p_codigo_credito: codigoCredito.trim(),
+        });
 
-        if (data.rol !== "cliente") {
-            return 0;
-        }
-
-        return Number(data.credito ?? 0);
+        if (error) throw new Error('No se pudo consultar el credito: ' + error.message);
+        
+        return Math.max(Number(data ?? 0), 0);
     }
 
-    // Guardamos la compra la base de datos
-    async registrarCompra(creditoUtilizado: number = 0): Promise<boolean> {
+    async registrarCompra(creditoUtilizado: number = 0, codigoCredito?: string): Promise<boolean> {
         const compraActual = this.compraSignal();
+        if (!compraActual) return false;
 
-        if (!compraActual) {
-            console.log('ERROR: no existe compraActual');
-            return false;
-        }
-
-        const productos = compraActual.productos.map((item) => ({
+        const productos = compraActual.productos.map(item => ({
             id_producto: item.producto.id_producto,
             cantidad: item.cantidad
         }));
-
-        const combos = compraActual.combos.map((item) => ({
+        const combos = compraActual.combos.map(item => ({
             id_combo: item.combo.id_combo,
             cantidad: item.cantidad
         }));
 
         const { data: { user } } = await this.supabase.auth.getUser();
-        const idUsuario = user?.id ?? null;
 
         const credito = Number(creditoUtilizado);
+        const medioPago = credito <= 0
+            ? 'tarjeta'
+            : (credito >= Number(compraActual.totalCompra) ? 'credito' : 'tarjeta + credito');
 
-        let medioPago = 'tarjeta';
-
-        if (credito > 0) {
-            if (credito >= Number(compraActual.totalCompra)) {
-                medioPago = 'credito';
-            } else {
-                medioPago = 'tarjeta + credito';
-            }
-        }
-
-        const { data, error } = await this.supabase.rpc('registrar_compra',
-            {
-                p_id_usuario: idUsuario,
-                p_id_funcion: compraActual.funcion.id_funcion,
-                p_id_butaca: compraActual.butaca.id_butaca,
-                p_medio_pago: medioPago,
-                p_codigo_qr: compraActual.codigoCompra,
-                p_productos: productos,
-                p_combos: combos,
-                p_credito_utilizado: credito
-            }
-        );
-
-        if (error) {
-            console.error('Error de registrar_compra:', error);
-            return false;
-        }
-
-        if (!data || data.length === 0) {
-            return false;
-        }
-
-        const idCompra = Number(data[0].id_compra);
-
-        const { error: errorComprador } = await this.supabase
-            .from('datos_comprador')
-            .insert({
-                id_compra: idCompra,
-                nombre: compraActual.comprador.nombre,
-                apellido: compraActual.comprador.apellido,
-                dni: compraActual.comprador.dni,
-                email: compraActual.comprador.email
-            });
-
-        if (errorComprador) {
-            console.error('Error al guardar los datos del comprador:', errorComprador);
-        }
-
-        this.creditoUtilizadoSignal.set(Number(data[0].credito_utilizado ?? 0));
-
-        this.compraSignal.set({
-            ...compraActual,
-            totalCompra: Number(data[0].total),
-            pagoRealizado: true
+        const { data, error } = await this.supabase.rpc('registrar_compra_multiple', {
+            p_id_usuario: user?.id ?? null,
+            p_id_funcion: compraActual.funcion.id_funcion,
+            p_ids_butacas: compraActual.butacas.map(b => Number(b.id_butaca)),
+            p_medio_pago: medioPago,
+            p_codigo_qr: compraActual.codigoCompra,
+            p_productos: productos,
+            p_combos: combos,
+            p_credito_utilizado: credito,
+            p_codigo_cupon: compraActual.codigoCupon ?? null,
+            p_email_comprador: compraActual.comprador.email,
+            p_fecha_nacimiento: compraActual.comprador.fechaNacimiento || null,
+            p_adulto_acompanante: compraActual.comprador.adultoAcompanante,
+            p_nombre_comprador: compraActual.comprador.nombre,
+            p_apellido_comprador: compraActual.comprador.apellido,
+            p_dni_comprador: compraActual.comprador.dni,
+            p_codigo_credito: codigoCredito?.trim() || null,
         });
 
+        if (error) {
+            console.error('Error de registrar_compra_multiple:', error);
+            throw new Error(this.traducirErrorCompra(error.message));
+        }
+
+        const fila = Array.isArray(data) ? data[0] : data;
+
+        if (!fila || !('id_compra' in fila)) return false;
+
+        this.creditoUtilizadoSignal.set(Number(fila.credito_utilizado ?? 0));
+        this.compraSignal.set({
+            ...compraActual,
+            // Conservamos el total de la compra antes del credito; el credito se muestra por separado en el comprobante.
+            totalCompra: compraActual.totalCompra,
+            pagoRealizado: true,
+        });
         return true;
     }
 
     async verificarPrimeraCompra(): Promise<boolean> {
         const usuario = this.authService.currentUser();
 
-        if (!usuario) {
-            return false;
-        }
-
+        if (!usuario) return false;
+        
         const { data, error } = await this.supabase
             .from('usuarios')
             .select('primera_compra, rol')
             .eq('id_usuario', usuario.id)
             .single();
-
+        
         if (error) {
+            console.error('Error al verificar la primera compra:', error);
             return false;
         }
-            // Verificamos si el usuario es un clienteregistrado y si no ha realizado ninguna compra antes
-            return data?.rol === "cliente" && data?.primera_compra === false;
-        }
+        
+        return data?.rol === 'cliente' && data?.primera_compra === false;
+    }
+
+    private traducirErrorCompra(mensaje: string): string {
+        const traducciones: Array<[string, string]> = [
+            ['No hay credito disponible', 'No hay credito disponible para el correo y codigo ingresados.'],
+            ['No tenes suficiente credito', 'No tenes suficiente credito disponible.'],
+            ['El cupon no existe', 'El cupon no existe, vencio o no cumplis las condiciones para usarlo.'],
+            ['La clasificacion de esta pelicula requiere', 'La fecha de nacimiento indica que no cumplis la edad minima de esta pelicula.'],
+            ['acompañado por un adulto', 'Para esta pelicula, el menor debe asistir acompañado por un adulto responsable.'],
+            ['Una de las butacas acaba de ser adquirida', 'Una de las butacas acaba de ser adquirida por otra persona. Volve a seleccionar las butacas.'],
+            ['reservada temporalmente', 'Una de las butacas esta reservada temporalmente para alguien de la lista de espera.'],
+            ['No hay stock suficiente', 'No hay stock suficiente para uno de los productos seleccionados.'],
+            ['La funcion no existe o ya no esta activa', 'La funcion ya no esta disponible para la compra.'],
+        ];
+
+        const traduccion = traducciones.find(([origen]) => mensaje.toLowerCase().includes(origen.toLowerCase()));
+
+        return traduccion?.[1] ?? mensaje;
+    }
 
     vaciarCompra(): void {
         this.compraSignal.set(null);
-
         this.creditoUtilizadoSignal.set(0);
     }
 }

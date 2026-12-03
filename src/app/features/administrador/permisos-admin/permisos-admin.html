@@ -1,0 +1,136 @@
+<main class="feature-page">
+  <header class="feature-header">
+    <div>
+      <h1>Roles y permisos</h1>
+      <p>Crea roles operativos, configura el acceso por seccion y asigna roles a usuarios.</p>
+    </div>
+
+    <a routerLink="/admin">Volver al panel</a>
+  </header>
+
+  @if (error) { 
+    <p class="message error" role="alert">{{ error }}</p> 
+  }
+  @if (mensaje) { 
+    <p class="message success" role="status">{{ mensaje }}</p> 
+  }
+  @if (cargando) { 
+    <p>Cargando configuracion...</p> 
+  } @else {
+    <section class="feature-card">
+      <h2>Crear rol operativo</h2>
+
+      <div class="form-row">
+        <label>Nombre 
+          <input name="nombreRol" [(ngModel)]="nombreRol"
+            maxlength="60">
+        </label>
+        
+        <label>Descripcion 
+          <input name="descripcionRol" [(ngModel)]="descripcionRol"
+            maxlength="250">
+        </label>
+            
+        <button type="button" [disabled]="guardando" (click)="crearRol()">
+          Crear rol
+        </button>
+      </div>
+    </section>
+
+    <section class="feature-card">
+      <h2>Permisos por seccion</h2>
+
+      <label class="selector">Rol a configurar 
+        <select [(ngModel)]="idRolSeleccionado" (ngModelChange)="cambiarRol()">
+          
+          <option [ngValue]="0">
+            Seleccionar rol
+          </option>
+          
+          @for (rol of roles; track rol.id_rol) { 
+            <option [ngValue]="rol.id_rol">
+              {{ rol.nombre }}{{ rol.sistema ? ' (sistema)' : '' }}
+            </option> 
+          }
+
+        </select>
+      </label>
+
+      @if (rolSeleccionado(); as rolActual) { 
+        <p>{{ rolActual.descripcion }}</p> 
+      }
+      <div class="permission-grid">
+        @for (permiso of permisos; track permiso.id_permiso) { 
+          <label class="permission-option">
+            <input type="checkbox" [checked]="tienePermiso(permiso.id_permiso)"
+            (change)="cambiarPermiso(permiso, $event)"
+            [disabled]="guardando || esAdministradorSeleccionado()">
+            
+            <span>
+              <strong>{{ permiso.seccion }}</strong>
+              <small>{{permiso.descripcion }}</small>
+            </span>
+          </label> 
+        }
+    </div>
+
+      @if (esAdministradorSeleccionado()) { 
+        <p class="hint">El rol administrador tiene todos los permisos.</p> 
+      }
+    </section>
+
+    <section class="feature-card">
+      <h2>Asignar rol a usuario</h2>
+      <div class="form-row">
+        <label>Usuario 
+          <select [(ngModel)]="idUsuarioSeleccionado" (ngModelChange)="cambiarUsuario()">
+
+            <option value="">
+              Seleccionar usuario
+            </option>
+
+            @for (usuario of usuarios; track usuario.id_usuario) { 
+              <option [value]="usuario.id_usuario">
+                {{ usuario.apellido }}, 
+                {{ usuario.nombre }} — {{ usuario.email }} 
+                ({{ usuario.rol }})
+              </option> 
+            }
+
+          </select>
+        </label>
+        
+        <label>Rol <select [(ngModel)]="idRolAAsignar">
+            <option [ngValue]="0">
+              Seleccionar rol
+            </option>
+            
+            @for (rol of roles; track rol.id_rol) { 
+              <option [ngValue]="rol.id_rol">
+                {{ rol.nombre }}
+              </option> 
+            }
+          </select>
+        </label>
+        
+        <button type="button" [disabled]="guardando" (click)="asignarRol()">
+          Asignar
+        </button>
+      </div>
+
+      <h3>Roles asignados</h3>
+      @if (!rolesDelUsuario.length) { 
+        <p>Este usuario no tiene roles operativos adicionales.</p> 
+      }
+      @for (idRol of rolesDelUsuario; track idRol) { 
+        <div class="assigned-role">
+          <span>{{ nombreRolPorId(idRol)}} </span>
+          
+          <button type="button" class="secondary" [disabled]="guardando" (click)="quitarRol(idRol)">
+            Quitar
+          </button>
+        </div> 
+      }
+    </section>
+  }
+</main>

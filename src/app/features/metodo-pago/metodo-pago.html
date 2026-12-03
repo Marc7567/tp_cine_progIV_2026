@@ -52,7 +52,18 @@
           }
         </div>
         <!-- Verificamos que el usuario sea registrado-->
-      @if (usuRegistrado()) {
+      @if (!usuRegistrado()) {
+        <div class="panel credito">
+          <h2>Usar credito de una compra cancelada</h2>
+          <p>El credito de compradores sin cuenta se identifica con el correo de esta compra y el codigo entregado al cancelar la funcion.</p>
+          <label for="codigoCredito">Codigo de credito</label>
+          <input id="codigoCredito" type="text" [value]="codigoCredito()" (input)="codigoCredito.set(($any($event.target)).value)" placeholder="Ingresa el codigo recibido" />
+          <button type="button" class="boton" (click)="consultarCreditoAnonimo()" [disabled]="consultandoCredito()">{{ consultandoCredito() ? 'Consultando...' : 'Consultar credito' }}</button>
+          @if (mensajeCredito()) { <p>{{ mensajeCredito() }}</p> }
+        </div>
+      }
+
+      @if (usuRegistrado() || creditoDisponible() > 0) {
         <!-- BLOQUE DE CRÉDITO -->
         <div class="panel credito">
           @if (!usarCredito()) {
@@ -128,6 +139,7 @@
         </div>
       }
 
+        @if (errorPago()) { <p class="error-pago" role="alert">{{ errorPago() }}</p> }
         <button type="button" class="boton" (click)="pagar()">
           Confirmar pago
         </button>
